@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Airspace Research · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / Airspace research</div>
+  </div>
+
+  <h1>Airspace <em>research</em></h1>
+  <p class="lede">How alike are New York's cafés? Two views of the same 75 cafés: on the map, and by the furniture inside.</p>
+
+  <div class="cards">
+    <section class="card c">
+      <div class="tag">Semantic graph · map</div>
+      <h2>Café furniture graph, Manhattan</h2>
+      <p>An interactive map and graph of the surveyed cafés, with the furniture found in each.</p>
+      <div class="how">
+        <b>How it was built</b>
+        <span class="todo">Temporary description:</span> Café addresses were geocoded to Manhattan coordinates and placed on a borough outline. Furniture seen in each café's photographs was labelled and linked to the café as a node in a semantic graph, so a café, a neighbourhood and a piece of furniture can all be explored from the same view. Final wording to come.
+      </div>
+      <a class="btn" href="manhattan_map/index.html">Open the map →</a>
+    </section>
+
+    <section class="card e">
+      <div class="tag">Visual embedding</div>
+      <h2>t-SNE of 75 café furniture signatures</h2>
+      <p>Two scatter plots that place each café near the others whose furniture looks alike.</p>
+      <div class="how">
+        <b>How it was built</b>
+        <span class="todo">Temporary description:</span> Seating and tables were cropped from each café's photos and embedded with CLIP ViT-B/32. Embeddings were centred by category, combined into one signature per café, and reduced to two dimensions with cosine t-SNE. Final wording to come.
+      </div>
+      <a class="btn" href="tsne.html">Open the t-SNE plots →</a>
+    </section>
+  </div>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>

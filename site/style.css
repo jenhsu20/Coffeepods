@@ -1,0 +1,142 @@
+/* Coffee Pods site: the game's "space" look. A terminal on a night sky: black, Roboto Mono, neon pink / cyan / chartreuse, hairline edges, a little glow. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;500;700&display=swap");
+:root{
+  --pink:#ff5fa8; --cyan:#19f0ff; --lime:#e8ff3a; --ink:#e9edf5; --dim:#8a93a6;
+  --bg:#000; --panel:#07080f; --panel2:#0e1019; --line:rgba(255,255,255,.16); --edge:rgba(25,240,255,.38);
+  --glow-pink:0 0 14px rgba(255,95,168,.55), 0 0 42px rgba(255,95,168,.22);
+  --glow-cyan:0 0 12px rgba(25,240,255,.5), 0 0 36px rgba(25,240,255,.18);
+  --mono:'Roboto Mono',ui-monospace,Menlo,Consolas,monospace;
+  --ticks:linear-gradient(var(--cyan),var(--cyan)) 0 0/12px 1px no-repeat, linear-gradient(var(--cyan),var(--cyan)) 0 0/1px 12px no-repeat,
+          linear-gradient(var(--cyan),var(--cyan)) 100% 0/12px 1px no-repeat, linear-gradient(var(--cyan),var(--cyan)) 100% 0/1px 12px no-repeat,
+          linear-gradient(var(--cyan),var(--cyan)) 0 100%/12px 1px no-repeat, linear-gradient(var(--cyan),var(--cyan)) 0 100%/1px 12px no-repeat,
+          linear-gradient(var(--cyan),var(--cyan)) 100% 100%/12px 1px no-repeat, linear-gradient(var(--cyan),var(--cyan)) 100% 100%/1px 12px no-repeat;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0; min-height:100vh; position:relative; overflow-x:hidden; isolation:isolate;
+  font:300 14px/1.65 var(--mono); letter-spacing:.005em; color:var(--ink); background:var(--bg);
+}
+b,strong{font-weight:700}
+::selection{background:var(--lime); color:#000}
+a{color:inherit}
+
+/* the sky: drifting stars, soft colour wash, a faint scan texture, a perspective grid floor */
+body::before{
+  content:''; position:fixed; inset:-30%; z-index:-3; pointer-events:none; animation:drift 220s linear infinite; opacity:.85;
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent 60%), radial-gradient(1px 1px at 27% 71%,#cfe9ff,transparent 60%), radial-gradient(1.4px 1.4px at 41% 33%,#fff,transparent 60%),
+    radial-gradient(1px 1px at 58% 82%,#fff,transparent 60%), radial-gradient(1.2px 1.2px at 73% 12%,#bff,transparent 60%), radial-gradient(1px 1px at 88% 57%,#fff,transparent 60%),
+    radial-gradient(1.6px 1.6px at 93% 91%,#ffd1e6,transparent 60%), radial-gradient(1px 1px at 5% 52%,#fff,transparent 60%), radial-gradient(1px 1px at 66% 46%,#eaffb0,transparent 60%);
+  background-size:520px 520px;
+}
+body::after{
+  content:''; position:fixed; inset:0; z-index:100; pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px);
+}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(-520px,260px)}}
+.wash{
+  position:fixed; inset:0; z-index:-2; pointer-events:none;
+  background:radial-gradient(ellipse 60% 50% at 18% 14%,rgba(25,240,255,.09),transparent 70%), radial-gradient(ellipse 55% 50% at 86% 86%,rgba(255,95,168,.1),transparent 70%), radial-gradient(ellipse 40% 30% at 50% 50%,rgba(232,255,58,.035),transparent 70%);
+}
+.floor{
+  position:fixed; left:0; right:0; bottom:0; height:34%; z-index:-1; pointer-events:none; opacity:.5;
+  background:linear-gradient(rgba(25,240,255,.16) 1px,transparent 1px) 0 0/100% 34px, linear-gradient(90deg,rgba(25,240,255,.12) 1px,transparent 1px) 0 0/54px 100%;
+  transform:perspective(380px) rotateX(58deg); transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(transparent,#000 70%); mask-image:linear-gradient(transparent,#000 70%);
+}
+
+.wrap{max-width:1040px; margin:0 auto; padding:36px 24px 80px; position:relative}
+
+/* header */
+.top{display:flex; align-items:center; justify-content:space-between; gap:16px}
+.brand{font-weight:700; font-size:13px; letter-spacing:.24em; text-transform:uppercase; text-decoration:none; color:var(--pink); text-shadow:var(--glow-pink); display:flex; align-items:center; gap:12px}
+.brand i{width:14px; height:14px; border-radius:50%; box-shadow:inset 0 0 0 1px var(--lime), 0 0 14px rgba(232,255,58,.4); animation:ping 3.2s ease-in-out infinite}
+.crumbs{font-size:12px; letter-spacing:.06em; color:var(--dim)}
+.crumbs a{text-decoration:none} .crumbs a:hover{color:var(--cyan)}
+
+h1{
+  font:700 clamp(30px,5.4vw,56px)/1.05 var(--mono); margin:56px 0 14px; letter-spacing:.03em; text-transform:uppercase;
+  color:var(--pink); text-shadow:var(--glow-pink);
+}
+h1 em{font-style:normal; color:var(--cyan); text-shadow:var(--glow-cyan)}
+.kicker{font-size:12px; letter-spacing:.3em; color:var(--dim); text-transform:uppercase; margin:0}
+.lede{max-width:640px; font-size:14px; color:var(--ink); margin:0}
+.lede b.k-lime{color:var(--lime)} .lede b.k-cyan{color:var(--cyan)} .lede b.k-pink{color:var(--pink)}
+
+/* neon radar pods (the main buttons) */
+.pods{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:44px 28px; margin-top:64px; justify-items:center}
+.pod{
+  --c:var(--cyan); --rgb:25,240,255;
+  position:relative; width:230px; height:230px; border-radius:50%; text-decoration:none; color:var(--ink);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px;
+  background:radial-gradient(circle at 50% 38%,rgba(var(--rgb),.1),rgba(0,0,0,.6) 70%);
+  box-shadow:inset 0 0 0 1px var(--c), 0 0 22px rgba(var(--rgb),.22);
+  animation:ping 3.2s ease-in-out infinite; transition:transform .2s, background .2s;
+}
+.pod::before{ /* outer dashed orbit */
+  content:''; position:absolute; inset:-12px; border-radius:50%; border:1px dashed rgba(var(--rgb),.45); animation:spin 40s linear infinite; pointer-events:none;
+}
+.pod::after{ /* orbiting dot */
+  content:''; position:absolute; left:50%; top:-15px; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:var(--c); box-shadow:0 0 10px var(--c);
+  transform-origin:2.5px 130px; animation:spin 14s linear infinite; pointer-events:none;
+}
+.pod .n{font-weight:500; font-size:11px; letter-spacing:.3em; color:var(--c)}
+.pod .t{font-weight:700; font-size:19px; line-height:1.15; letter-spacing:.08em; text-transform:uppercase; margin:10px 0 8px; color:var(--c); text-shadow:0 0 14px rgba(var(--rgb),.5)}
+.pod .s{font-size:11.5px; line-height:1.45; color:var(--dim)}
+.pod:hover,.pod:focus-visible{outline:none; transform:scale(1.05); background:var(--c)}
+.pod:hover .n,.pod:hover .t,.pod:hover .s,.pod:focus-visible .n,.pod:focus-visible .t,.pod:focus-visible .s{color:#000; text-shadow:none}
+.pod.a{--c:var(--lime); --rgb:232,255,58}   /* call to action: play */
+.pod.b{--c:var(--cyan); --rgb:25,240,255}
+.pod.c{--c:var(--pink); --rgb:255,95,168}
+@keyframes ping{0%,100%{box-shadow:inset 0 0 0 1px var(--c,var(--lime)),0 0 14px rgba(var(--rgb,232,255,58),.2)}50%{box-shadow:inset 0 0 0 1px var(--c,var(--lime)),0 0 32px rgba(var(--rgb,232,255,58),.45)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* panels */
+.cards{display:grid; gap:26px; margin-top:48px}
+.card{
+  --c:var(--cyan); --rgb:25,240,255;
+  background:var(--ticks), rgba(4,6,12,.94); color:var(--ink); padding:28px 30px 26px; border-radius:0;
+  box-shadow:0 0 0 1px rgba(25,240,255,.3), 0 0 28px rgba(25,240,255,.12);
+}
+.card .tag{font-weight:500; font-size:11px; letter-spacing:.28em; text-transform:uppercase; color:var(--dim)}
+.card h2{font:700 clamp(18px,2.4vw,24px)/1.2 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--pink); text-shadow:0 0 12px rgba(255,95,168,.4); margin:8px 0 6px}
+.card p{margin:10px 0; color:#cdd3df}
+.how{background:var(--panel2); box-shadow:inset 2px 0 0 var(--cyan); padding:12px 16px; font-size:13px; color:#aab2c2; margin:14px 0 6px}
+.how b{display:block; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--cyan); margin-bottom:4px}
+.todo{color:var(--lime); font-style:normal}
+.btn{
+  display:inline-block; margin-top:12px; padding:11px 22px; min-height:42px; border-radius:2px; text-decoration:none; font-weight:700; font-size:13px; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--cyan); background:transparent; box-shadow:inset 0 0 0 1px var(--cyan), 0 0 16px rgba(25,240,255,.18); transition:background .15s,color .15s,box-shadow .15s;
+}
+.btn:hover,.btn:focus-visible{background:var(--cyan); color:#000; box-shadow:0 0 24px rgba(25,240,255,.5); outline:none}
+.btn.lime{background:var(--lime); color:#000; box-shadow:0 0 18px rgba(232,255,58,.35)}
+.btn.lime:hover{box-shadow:0 0 26px rgba(232,255,58,.6)}
+
+/* figures */
+.figs{display:grid; gap:28px; margin-top:44px}
+figure{margin:0; background:var(--ticks), rgba(4,6,12,.94); padding:22px; box-shadow:0 0 0 1px rgba(25,240,255,.3), 0 0 28px rgba(25,240,255,.12)}
+figure img{display:block; width:100%; height:auto; background:#fff; box-shadow:0 0 0 1px var(--edge)}
+figcaption{margin-top:16px}
+figcaption h2{font:700 clamp(16px,2.2vw,21px)/1.2 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--pink); text-shadow:0 0 12px rgba(255,95,168,.4); margin:0 0 6px}
+figcaption p{margin:6px 0; color:#cdd3df}
+
+.foot{margin-top:72px; font-size:11px; color:var(--dim); text-align:center; letter-spacing:.2em; text-transform:uppercase}
+a:focus-visible{outline:2px solid var(--cyan); outline-offset:3px}
+@media (max-width:560px){.pod{width:210px;height:210px} .pod::after{transform-origin:2.5px 120px}}
+@media (prefers-reduced-motion:reduce){body::before,.pod,.pod::before,.pod::after,.brand i{animation:none}}
+
+/* phone */
+.wrap{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right));padding-bottom:max(80px,env(safe-area-inset-bottom))}
+.crumbs{text-align:right}
+figure a{display:block}
+@media (max-width:560px){
+  .wrap{padding:24px 16px 64px}
+  .top{flex-direction:column; align-items:flex-start; gap:8px}
+  .crumbs{text-align:left}
+  h1{margin-top:36px}
+  .pods{margin-top:44px; gap:40px}
+  .card{padding:22px 18px 20px}
+  figure{padding:12px}
+  .btn{display:block; text-align:center}
+}

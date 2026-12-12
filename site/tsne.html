@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>t-SNE · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="research-artifacts.html">Airspace research</a> / t-SNE</div>
+  </div>
+
+  <h1>t-SNE of <em>75 cafés</em></h1>
+  <p class="lede">Each dot is a café. Cafés that sit close together have furniture that looks alike. Axes and distances between far-apart groups carry no quantitative meaning. Tap an image to open it full size and pinch to zoom.</p>
+
+  <div class="figs">
+    <figure>
+      <a href="tsne75/tsne75_thumbnails.png" aria-label="Open full-size image"><img src="tsne75/small/tsne75_thumbnails.webp" srcset="tsne75/small/tsne75_thumbnails.webp 1400w, tsne75/tsne75_thumbnails.png 3228w" sizes="(max-width:700px) 100vw, 980px" alt="t-SNE of 75 café furniture signatures shown as photo thumbnails" loading="lazy"></a>
+      <figcaption>
+        <h2>Café thumbnails</h2>
+        <p>Each café is drawn as its own photo at its t-SNE position, so visual neighbours can be read directly.</p>
+        <div class="how"><b>How it was built</b>
+          <span class="todo">Temporary description:</span> The 2-D t-SNE coordinates of each café's furniture signature were used to place a thumbnail of that café on a shared canvas. Final wording to come.</div>
+      </figcaption>
+    </figure>
+
+    <figure>
+      <a href="tsne75/tsne75_by_neighborhood.png" aria-label="Open full-size image"><img src="tsne75/small/tsne75_by_neighborhood.webp" srcset="tsne75/small/tsne75_by_neighborhood.webp 1400w, tsne75/tsne75_by_neighborhood.png 1913w" sizes="(max-width:700px) 100vw, 980px" alt="t-SNE of 75 café furniture signatures, coloured by neighbourhood" loading="lazy"></a>
+      <figcaption>
+        <h2>Coloured by neighbourhood</h2>
+        <p>The same layout with dots coloured by neighbourhood. Stars mark each neighbourhood's medoid; the ringed star is the overall medoid.</p>
+        <div class="how"><b>How it was built</b>
+          <span class="todo">Temporary description:</span> Seating and tables only, category-centred CLIP ViT-B/32 crop embeddings, cosine t-SNE (perplexity 12, seed 42). Each café is coloured by its neighbourhood; medoids are the cafés closest to the rest of their group. Final wording to come.</div>
+      </figcaption>
+    </figure>
+  </div>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>
