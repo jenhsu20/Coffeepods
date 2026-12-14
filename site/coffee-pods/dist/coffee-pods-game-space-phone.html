@@ -222,6 +222,17 @@
   .hgt { display:grid; grid-template-columns:auto 1fr auto; gap:8px; align-items:center; margin:14px 0 6px; font-size:13px; }
   .hgt input { accent-color:var(--mag); }
   .tip { font-size:13px; color:#444; margin:8px 0 0; }
+  #g .cz-open { display:block; width:100%; border:1.5px dashed #333; border-radius:12px; background:#fff; color:#111; cursor:pointer; padding:9px 8px; margin-bottom:12px; font-size:12px; font-weight:700; min-height:40px; }
+  #g .cz-img { display:block; width:100%; max-width:190px; aspect-ratio:1; margin:0 auto 8px; background:#fff; border-radius:12px; }
+  #g .cz-read { display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; font-size:13px; color:#333; }
+  #g #b-custom h3 { margin:12px 0 6px; font-size:13px; }
+  #g #b-custom .chips { margin-bottom:4px; }
+  #g #b-custom .hgt { margin:8px 0 0; grid-template-columns:78px 1fr 52px; }
+  #g .cz-cols { display:flex; flex-wrap:wrap; gap:8px; }
+  #g .cz-cols button { width:30px; height:30px; border-radius:50%; border:1px solid #777; cursor:pointer; padding:0; }
+  #g .cz-cols button.on { box-shadow:0 0 0 2px #fff, 0 0 0 5px var(--mag); }
+  #g #cz-name { width:100%; box-sizing:border-box; margin:14px 0 8px; padding:8px 10px; border-radius:10px; border:1.5px solid #333; font:inherit; font-size:13px; }
+  #g #b-custom .row { display:flex; gap:8px; flex-wrap:wrap; }
   .stage.paper { margin-left:10px; }
   .msg { position:absolute; left:14px; bottom:12px; background:var(--ink); color:#fff; border-radius:10px; padding:6px 12px; font-size:13px; max-width:60%; opacity:0; transition:opacity .2s; pointer-events:none; }
   .msg.on { opacity:1; }
@@ -625,6 +636,12 @@
   .devchip { background:transparent; color:var(--lime); border-radius:2px; box-shadow:inset 0 0 0 1px var(--lime); }
   @media (max-width:1180px) { .burst { display:none; } }
   @media (max-width:760px) { #scr-menu::after { height:22%; } }
+  /* customize */
+  #g .cz-read { color:var(--ink); }
+  #g .cz-open { background:transparent; color:var(--lime); border:1px dashed var(--lime); border-radius:2px; letter-spacing:.08em; }
+  #g .cz-open:hover { background:var(--lime); color:#000; }
+  #g #cz-name { background:rgba(0,0,0,.7); color:var(--ink); border:1px solid var(--edge); border-radius:2px; }
+  #g .cz-img { border-radius:2px; }
 </style>
 <style>
 /* ================= PHONE: layered over the space theme (build.py -> dist/coffee-pods-game-space-phone.html).
@@ -665,6 +682,10 @@
   #g .panel-body h2 { display:none; }
   #g .chips button { min-height:34px; padding:6px 10px; }
   #g #b-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  /* customize: the preview stays in the corner while the controls scroll past it */
+  #g #b-custom { padding-right:104px; }
+  #g .cz-img { float:right; position:sticky; top:0; z-index:2; width:96px; margin:0 -104px 0 0; }
+  #g #b-custom .hgt { grid-template-columns:52px 1fr 46px; gap:6px; }
   #g .stage .bhint { top:8px; bottom:auto; }
   #g .vctl { left:6px; right:6px; bottom:6px; gap:4px; justify-content:center; flex-wrap:nowrap; }
   #g .vctl button { min-width:0; flex:1; padding:4px 0; font-size:13px; min-height:40px; }
@@ -750,10 +771,25 @@
       <aside class="panel">
         <div class="panel-body">
           <div id="b-inv">
-            <h2>INVENTORY</h2>
-            <div class="chips" id="b-cats"></div>
-            <div class="grid" id="b-grid"></div>
-            <div class="sel" id="b-sel"></div>
+            <div id="b-shop">
+              <h2>INVENTORY</h2>
+              <button type="button" class="cz-open" id="cz-open">+ CUSTOMIZE A CHAIR OR TABLE</button>
+              <div class="chips" id="b-cats"></div>
+              <div class="grid" id="b-grid"></div>
+              <div class="sel" id="b-sel"></div>
+            </div>
+            <div id="b-custom" hidden>
+              <h2>CUSTOMIZE</h2>
+              <div class="chips" id="cz-kind"></div>
+              <img class="cz-img" id="cz-img" alt="Preview of your design">
+              <div class="cz-read" id="cz-read" aria-live="polite"></div>
+              <div id="cz-sliders"></div>
+              <div id="cz-opts"></div>
+              <h3>Colour</h3>
+              <div class="cz-cols" id="cz-cols"></div>
+              <input type="text" id="cz-name" maxlength="28" aria-label="Name of your design">
+              <div class="row"><button type="button" class="pill lime sm" id="cz-save">ADD TO INVENTORY</button><button type="button" class="pill outline sm" id="cz-cancel">CANCEL</button></div>
+            </div>
           </div>
           <div id="b-build" hidden>
             <h2>BUILD</h2>
@@ -6523,6 +6559,7 @@ function gScene(walls, only) {
     if (mk === '_none') continue;   // the plinth step: the plinth is the seat
     if (mk === '_sofa') { gSofa(it, f, z); continue; }
     if (mk === '_hammock') { gHammock(it, f, z); continue; }
+    if (mk === '_mine') { gMine(it, f, z); continue; }
     const mod = mk && M[mk];
     if (mod) {
       const len = mod.max[0] - mod.min[0], sc = MODEL_SCALE[mk] || 1;
@@ -7900,7 +7937,7 @@ function eyeLevel() {   // stand in the middle of the room at eye height, lookin
 function wallsFor(yaw) { const sx = Math.sin(yaw), cz = Math.cos(yaw); return 'h' + (cz < -.2 ? '0' : '') + (sx > .2 ? '1' : '') + (cz > .2 ? '2' : '') + (sx < -.2 ? '3' : ''); }
 function setTab(t) {
   BLD.tab = t; for (const k of ['inv', 'build', 'fin']) { $g('b-' + k).hidden = t !== k; $g('t-' + k).classList.toggle('on', t === k); }
-  if (t !== 'build') BLD.tool = null; if (t !== 'inv') BLD.sel = null; if (t === 'fin') BLD.tool = BLD.paint ? (BLD.paint.what === 'floor' ? 'paintfloor' : 'paintwall') : null;
+  if (t !== 'inv') czShow(false); if (t !== 'build') BLD.tool = null; if (t !== 'inv') BLD.sel = null; if (t === 'fin') BLD.tool = BLD.paint ? (BLD.paint.what === 'floor' ? 'paintfloor' : 'paintwall') : null;
   renderInv(); renderTools(); renderFin(); BLD.redraw = true;
 }
 function invName(k) { return k.startsWith('lamp:') ? LAMPS[k.slice(5)].name : k.startsWith('deco:') ? DECOR_NAME[k.slice(5)] : CATALOGUE[k].name; }
@@ -7918,7 +7955,7 @@ function renderInv() {
     const rare = d.dep != null ? (d.dep === 0 ? 'in the AirSpace kit' : `departs from the kit (${Math.round(d.dep * 100)}%)`) : '';
     let cf = null; try { if (d.spec) cf = perceivedRaw(specVals(d.spec)).P; } catch (e) {}
     const nv = NOV[s] != null ? NOV[s] : 0, nvWord = novWord(nv);
-    el.innerHTML = `<b>${escH(d.name)}</b>${escH(d.by || '')}${d.year ? ', ' + escH(d.year) : ''}<br>${kind} · ${rare}<br>${cf != null ? `comfort ${cf.toFixed(2)} · ` : ''}novelty ${nv.toFixed(2)} (${nvWord} in a New York café)<div class="row"><button id="b-turn">turn (R)</button></div>`;
+    el.innerHTML = `<b>${escH(d.name)}</b>${escH(d.by || '')}${d.year ? ', ' + escH(d.year) : ''}<br>${kind} · ${rare}<br>${cf != null ? `comfort ${cf.toFixed(2)} · ` : ''}novelty ${nv.toFixed(2)} (${nvWord} in a New York café)<div class="row"><button id="b-turn">turn (R)</button>${d.mine ? '<button data-cz="edit">edit design</button><button data-cz="del">delete design</button>' : ''}</div>`;
   }
   const t = $g('b-turn'); if (t) t.onclick = turnSel;
 }
@@ -7950,6 +7987,7 @@ async function makeInvThumbs() {
   const sv = {items: S.items, lights: S.lights, decor: PLAN.decor}, N = 200;
   for (const [k] of INV) {
     S.items = []; S.lights = []; PLAN.decor = [];
+    if (CATALOGUE[k] && CATALOGUE[k].mine) { UI.invThumbs[k] = czThumb(k, N); await nextFrame(); continue; }
     let c, ext;
     if (k.startsWith('deco:')) {
       const t = k.slice(5), sz = DECOR_SIZE[t]; PLAN.decor = [{type: t, x: 3, y: 3, rot: 0, side: 0, thumb: true}];
@@ -8015,7 +8053,7 @@ function snapshot() {
   return JSON.stringify({grid: GRID.map(r => r.join('')), plats: [...PLATFORMS], decks: PLAN.decks, posts: PLAN.posts, rails: PLAN.rails, panels: PLAN.panels,
     ladders: PLAN.ladders, stairs: PLAN.stairs, lights: S.lights, finish: PLAN.finish, ceil: PLAN.ceil, windows: PLAN.windows,
     doors: PLAN.doors, walltypes: PLAN.walltypes, pits: PLAN.pits, decor: PLAN.decor, floorPaint: PLAN.floorPaint, wallPaint: PLAN.wallPaint,
-    items: S.items.map(it => ({id: it.id, type: it.type, x: it.x, y: it.y, rot: it.rot, lv: it.lv, face: it.face}))});
+    items: S.items.map(it => ({id: it.id, type: it.type, x: it.x, y: it.y, rot: it.rot, lv: it.lv, face: it.face})), kit: czKit(S.items)});
 }
 function restore(js) {
   const o = JSON.parse(js);
@@ -8025,7 +8063,8 @@ function restore(js) {
   for (const k of BUILD_KEYS) PLAN[k] = o[k] || [];
   PLAN.windows = o.windows || undefined; PLAN.finish = o.finish || null; PLAN.ceil = o.ceil || null;   // no windows saved: the room's own
   S.lights = o.lights;
-  S.items = o.items.map(e => { const it = makeItem(e.type, e.x, e.y, e.lv, e.rot, e.face); it.id = e.id; return it; });
+  czLoadKit(o.kit);
+  S.items = o.items.filter(e => CATALOGUE[e.type]).map(e => { const it = makeItem(e.type, e.x, e.y, e.lv, e.rot, e.face); it.id = e.id; return it; });
   rebuildLevels(); renderSize(); BLD.dirty = true;
 }
 const BUILD_KEYS = ['doors', 'walltypes', 'pits', 'decor', 'floorPaint', 'wallPaint'];
@@ -8682,6 +8721,232 @@ function modelImage(kind, N) {
 }
 window.__game = {modelImage, UI, ROOM_ORDER, roomFeatures, SIM, BLD, GX, get S() { return S; }, get D() { return D; }, loadRoom, simEnter, buildEnter, showSummary, placeAt, commitDrag, clickTool, eraseAt, makeItem,
   setWindow, setDoor, setOpening, paintWall, placeDecor, eyeLevel, resizeRoom, snapshot, restore, setTab, get PLAN() { return PLAN; }};
+
+// =============================================================================
+// GAME · customize: design your own chair or table and place it like any other piece
+// =============================================================================
+// A design becomes a catalogue entry of its own (key my…), so comfort, price, departure, seats and the tables a seat
+// joins all follow from the engine's own rules. Saved designs are kept in the browser, and a saved café carries the
+// designs it uses.
+const CZ_DRAFT = 'mydraft', CZ_KEY = 'coffeepods.designs';
+const CZ = {open: false, kind: 'chair', from: null, frame: 0,
+  chair: {name: '', h: 45, w: 45, d: 42, tex: 'wood', col: 'natural', back: 'high', arms: false},
+  table: {name: '', top: 74, w: 70, d: 70, tex: 'wood', col: 'natural', shape: 'sq'}};
+const CZ_RANGE = {chair: [['h', 'Seat height', 30, 80], ['w', 'Width', 30, 180], ['d', 'Depth', 30, 70]],
+  table: [['top', 'Height', 35, 110], ['w', 'Width', 40, 180], ['d', 'Depth', 30, 100]]};
+const CZ_TEX = {chair: ['wood', 'metal', 'woven', 'plastic', 'uph', 'plush'].map(k => [k, TEX[k].name]),
+  table: [['wood', 'Wood'], ['metal', 'Metal'], ['stone', 'Stone'], ['plastic', 'Plastic']]};
+const czCells = cm => Math.max(1, Math.ceil((cm - 12) / 60));   // how many 60 cm cells a size takes
+const czClamp = (kind, d) => {   // a design read back from storage, held inside the sliders' ranges
+  const o = {...CZ[kind], ...d};
+  for (const [k, , lo, hi] of CZ_RANGE[kind]) o[k] = Math.round(clamp(+o[k] || lo, lo, hi));
+  if (!COL[o.col]) o.col = 'natural';
+  if (!CZ_TEX[kind].some(t => t[0] === o.tex)) o.tex = 'wood';
+  if (kind === 'table' && o.shape === 'round') o.d = o.w;
+  o.name = String(o.name || '').slice(0, 28);
+  return o;
+};
+// how far a design is from the café basics (0: much like one of them)
+function czDeparture(kind, v) {
+  let best = Infinity;
+  for (const c of Object.values(CATALOGUE)) {
+    if (c.mine || c.dep !== 0 || (kind === 'chair' ? c.kind === 'table' || !c.spec : c.kind !== 'table')) continue;
+    const r = c.spec;
+    const n = kind === 'chair'
+      ? (Math.abs(v.h - r.h) / 15 + Math.abs(v.w - r.w) / 15 + Math.abs(v.d - r.d) / 15 + (v.tex !== r.tex ? 1 : 0) + (v.col !== r.col ? 1 : 0)) / 5
+      : (Math.abs(v.top - c.top) / 20 + Math.abs(v.w - c.tw) / 40 + Math.abs(v.d - c.td) / 30 + (v.shape !== c.shape && c.shape !== 'ledge' ? 1 : 0)) / 4;
+    best = Math.min(best, n);
+  }
+  return Math.round(100 * clamp(best / 0.6, 0, 1)) / 100;
+}
+// the catalogue entry of a design
+function czEntry(kind, design) {
+  const v = czClamp(kind, design), hex = COL[v.col].hex;
+  const base = {name: v.name || (kind === 'chair' ? 'My chair' : 'My table'), by: 'your design', year: 'made here', color: hex, mine: {kind, ...v},
+    model: '_mine', costLock: true, depLock: true, dep: czDeparture(kind, v)};
+  if (kind === 'chair') {
+    const spec = {h: v.h, w: v.w, d: v.d, tex: v.tex, col: v.col}, seats = seatsFromWidth(v.w);
+    return {...base, kind: seats > 1 ? 'bench' : 'chair', w: czCells(v.w), h: 1, seats, shape: seats > 1 ? 'bench' : v.arms ? 'arm' : 'sq', share: 0, spec,
+      cost: Math.round((seatCost(specVals(spec)) + 30) / 5) * 5,
+      ax: {hw: seats > 1 ? .5 : .3, hd: .3, bk: {none: 0, low: .25, high: .5}[v.back], bt: .1}};
+  }
+  const area = v.w * v.d / 10000 * (v.shape === 'round' ? .8 : 1);
+  return {...base, kind: 'table', w: czCells(v.w), h: czCells(v.d), seats: 0, shape: v.shape, top: v.top, tw: v.w, td: v.d,
+    work: v.top >= 60 && Math.min(v.w, v.d) >= 40,
+    cost: Math.round((35 + 75 * area + {wood: 10, metal: 15, stone: 45, plastic: 0}[v.tex]) / 5) * 5};
+}
+function czRegister(key, kind, design) {
+  const e = czEntry(kind, design);
+  CATALOGUE[key] = e;
+  if (e.kind !== 'table') {
+    NOV[key] = Math.round(e.dep * 60) / 100;   // an unfamiliar seat is looked at more
+    RECLINE[key] = clamp(.4 * clamp((e.spec.d - 45) / 25, 0, 1) + .3 * clamp((45 - e.spec.h) / 15, 0, 1) + .3 * TEX[e.spec.tex].soft, 0, 1);
+  }
+  return e;
+}
+// ---------- the saved designs ----------
+function czList() { try { const L = JSON.parse(LS.get(CZ_KEY) || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } }
+const czStore = L => LS.set(CZ_KEY, JSON.stringify(L));
+function czListInv(key, kind) {   // show a design in the inventory, after the pieces of its kind
+  if (INV.some(e => e[0] === key)) return;
+  const cat = kind === 'chair' ? 'chairs' : 'tables'; let i = INV.length;
+  for (let k = 0; k < INV.length; k++) if (INV[k][1] === cat) i = k + 1;
+  INV.splice(i, 0, [key, cat]);
+}
+for (const e of czList()) if (e && /^my[a-z0-9]+$/.test(e.key) && CZ[e.design && e.design.kind]) { czRegister(e.key, e.design.kind, e.design); czListInv(e.key, e.design.kind); }
+// the designs a set of pieces uses, to be saved with the café; and back again
+function czKit(items) {
+  const kit = {};
+  for (const it of items) { const d = CATALOGUE[it.type]; if (d && d.mine) kit[it.type] = d.mine; }
+  return kit;
+}
+function czLoadKit(kit) { for (const [k, m] of Object.entries(kit || {})) if (/^my[a-z0-9]+$/.test(k) && m && CZ[m.kind] && !CATALOGUE[k]) czRegister(k, m.kind, m); }
+
+// ---------- drawing ----------
+const CZ_MAT = {wood: WOOD, metal: STEEL, woven: {metal: 0, rough: .8, emis: [0, 0, 0]}, plastic: {metal: 0, rough: .35, emis: [0, 0, 0]},
+  uph: {metal: 0, rough: .85, emis: [0, 0, 0]}, plush: {metal: 0, rough: .95, emis: [0, 0, 0]}, stone: {metal: 0, rough: .2, emis: [0, 0, 0]}};
+function gMine(it, f, z) {
+  const d = CATALOGUE[it.type], v = d.mine, col = LIN(COL[v.col].hex), mat = CZ_MAT[v.tex];
+  const o = [(it.x + f.w / 2) * CM, z, (it.y + f.h / 2) * CM];
+  if (v.kind === 'table') {
+    const turned = d.w !== d.h && f.w !== d.w, A = turned ? [0, 0, 1] : [1, 0, 0], B = turned ? [1, 0, 0] : [0, 0, 1];
+    const w = Math.min(v.w / 100, d.w * CM - .04), dp = Math.min(v.d / 100, d.h * CM - .04), top = v.top / 100, th = v.tex === 'metal' ? .02 : .035;
+    const at = (a, b, c) => vadd(o, vmul(A, a), vmul(UPV, b), vmul(B, c)), leg = v.tex === 'metal' ? .016 : .025;
+    const lc = v.tex === 'stone' ? COLX.brass : col, lm = v.tex === 'stone' || v.tex === 'metal' ? STEEL : mat;
+    if (v.shape === 'round') {
+      pRod(GX.stat, at(0, top - th, 0), at(0, top, 0), w / 2, col, undefined, undefined, mat);
+      pRod(GX.stat, at(0, 0, 0), at(0, top - th, 0), Math.max(.025, w * .05), lc, undefined, undefined, lm);
+      pRod(GX.stat, at(0, 0, 0), at(0, .025, 0), Math.max(.14, w * .28), lc, undefined, undefined, lm);
+    } else {
+      pBox(GX.stat, at(0, top - th / 2, 0), vmul(A, w), [0, th, 0], vmul(B, dp), col, mat);
+      for (const s of [-1, 1]) for (const t of [-1, 1]) pRod(GX.stat, at(s * (w / 2 - .045), 0, t * (dp / 2 - .045)), at(s * (w / 2 - .045), top - th, t * (dp / 2 - .045)), leg, lc, undefined, undefined, lm);
+    }
+    return;
+  }
+  const L = seatList(it); if (!L.length) return;
+  const F = [L[0].fx, 0, L[0].fy], R = [L[0].fy, 0, -L[0].fx];
+  const at = (a, b, c) => vadd(o, vmul(R, a), vmul(UPV, b), vmul(F, c));
+  const w = Math.min(v.w / 100, Math.max(f.w, f.h) * CM - .03), dp = Math.min(v.d / 100, .7), h = v.h / 100;
+  const soft = v.tex === 'uph' || v.tex === 'plush', th = {uph: .09, plush: .13, wood: .04, woven: .035, plastic: .03, metal: .02}[v.tex];
+  const lc = soft ? LIN('#6b4a2c') : col, lm = soft ? WOOD : mat, leg = v.tex === 'metal' ? .012 : v.tex === 'plush' ? .028 : .02;
+  const bh = {none: 0, low: .22, high: .44}[v.back], xs = w / 2 - .035, zs = dp / 2 - .035;
+  pBox(GX.stat, at(0, h - th / 2, 0), vmul(R, w), [0, th, 0], vmul(F, dp), col, mat);
+  if (soft) pBox(GX.stat, at(0, h - th - .015, 0), vmul(R, w - .04), [0, .03, 0], vmul(F, dp - .04), lc, lm);
+  const under = h - th - (soft ? .03 : 0);
+  const posts = w > 1.2 ? [-xs, 0, xs] : [-xs, xs];
+  for (const x of posts) for (const t of [-1, 1]) pRod(GX.stat, at(x * 1.05, 0, t * zs * 1.08), at(x, under, t * zs), leg, lc, undefined, undefined, lm);
+  if (bh) {
+    const z0 = -dp / 2 + .03;
+    if (soft) pBox(GX.stat, at(0, h + bh / 2, z0 + .02), vmul(R, w), [0, bh, 0], vmul(F, v.tex === 'plush' ? .13 : .08), col, mat);
+    else {
+      for (const x of posts) pRod(GX.stat, at(x, h - .02, z0), at(x, h + bh, z0 - .035), leg, lc, undefined, undefined, lm);
+      if (v.tex === 'woven' || v.tex === 'plastic') pBox(GX.stat, at(0, h + bh * .68, z0 - .022), vmul(R, w - .08), [0, bh * .56, 0], vmul(F, .018), col, mat);
+      else for (let i = 0, n = bh > .3 ? 2 : 1; i < n; i++) pBox(GX.stat, at(0, h + bh - .035 - i * .14, z0 - .032 + i * .01), vmul(R, w - .03), [0, .06, 0], vmul(F, .022), col, mat);
+    }
+  }
+  if (v.arms) for (const s of [-1, 1]) {
+    const x = s * (w / 2 - .025);
+    if (soft) pBox(GX.stat, at(x, h + .1, 0), vmul(R, .08), [0, .2, 0], vmul(F, dp), col, mat);
+    else { pRod(GX.stat, at(x, h - .02, zs), at(x, h + .2, zs), leg, lc, undefined, undefined, lm); pBox(GX.stat, at(x, h + .21, -.01), vmul(R, .05), [0, .03, 0], vmul(F, dp - .03), col, mat); }
+  }
+}
+// a piece rendered alone, as in the inventory
+function czThumb(k, N) {
+  const sv = {items: S.items, lights: S.lights, decor: PLAN.decor, id: S.nextId};
+  S.items = []; S.lights = []; PLAN.decor = [];
+  const it = makeItem(k, 3, 3, 0, 0, 2); S.items = [it];
+  const f = fp(it), d = CATALOGUE[k], m = d.mine;
+  const tall = m.kind === 'table' ? m.top / 100 : (m.h + {none: 0, low: 22, high: 44}[m.back]) / 100;
+  r3Upload(thumbScene());
+  gRender(camLook(N, N, [(3 + f.w / 2) * CM, tall / 2, (3 + f.h / 2) * CM], Math.max(Math.max(f.w, f.h) * CM * .55 + .14, tall * .62 + .1)), N, N, [0, 0, 0, 0], 10.5, 1);
+  const url = R3.cv.toDataURL('image/png');
+  S.items = sv.items; S.lights = sv.lights; PLAN.decor = sv.decor; S.nextId = sv.id; BLD.dirty = true;
+  if (UI.screen === 'build') buildFrame();   // the preview is drawn on the room's canvas: put the room straight back
+  return url;
+}
+
+// ---------- the panel ----------
+function czDraw() {   // the preview and the numbers (once per frame at most)
+  if (CZ.frame) return;
+  CZ.frame = requestAnimationFrame(() => {
+    CZ.frame = 0; if (!CZ.open || !R3.models || !GX.prims) return;
+    const e = czRegister(CZ_DRAFT, CZ.kind, CZ[CZ.kind]);
+    $g('cz-img').src = czThumb(CZ_DRAFT, 320);
+    let h;
+    if (e.kind === 'table') h = `<span>Price <b>${money(e.cost)}</b></span><span>Departs from the kit <b>${pct(e.dep)}</b></span><span>${e.work ? '<b>A laptop fits</b>' : '<b>Cups only</b> (a laptop needs 60 cm height, 40 cm size)'}</span><span>Takes <b>${e.w}×${e.h}</b> floor cell${e.w * e.h > 1 ? 's' : ''}</span>`;
+    else { const P = perceivedRaw(specVals(e.spec)).P; h = `<span>Comfort <b>${P.toFixed(2)}</b></span><span>Stay <b>×${stayMult(P).toFixed(2)}</b></span><span>Price <b>${money(e.cost)}</b></span><span>Departs from the kit <b>${pct(e.dep)}</b></span><span>Seats <b>${e.seats}</b></span>`; }
+    $g('cz-read').innerHTML = h;
+    delete CATALOGUE[CZ_DRAFT]; delete NOV[CZ_DRAFT]; delete RECLINE[CZ_DRAFT];
+  });
+}
+function czRender() {   // the controls, from the current design
+  const k = CZ.kind, v = CZ[k], chips = (attr, list, cur) => list.map(([o, n]) => `<button type="button" data-${attr}="${o}" class="${cur === o ? 'on' : ''}">${escH(n)}</button>`).join('');
+  $g('cz-kind').innerHTML = chips('kind', [['chair', 'CHAIR'], ['table', 'TABLE']], k);
+  $g('cz-sliders').innerHTML = CZ_RANGE[k].filter(r => !(k === 'table' && v.shape === 'round' && r[0] === 'd')).map(([p, n, lo, hi]) =>
+    `<label class="hgt"><span>${k === 'table' && v.shape === 'round' && p === 'w' ? 'Across' : n}</span><input type="range" data-p="${p}" min="${lo}" max="${hi}" value="${v[p]}"><b>${v[p]} cm</b></label>`).join('');
+  $g('cz-opts').innerHTML = (k === 'table'
+    ? `<h3>Top</h3><div class="chips">${chips('shape', [['sq', 'Square'], ['round', 'Round']], v.shape)}</div>`
+    : `<h3>Back</h3><div class="chips">${chips('back', [['none', 'None'], ['low', 'Low'], ['high', 'High']], v.back)}</div><h3>Arms</h3><div class="chips">${chips('arms', [['no', 'No'], ['yes', 'Yes']], v.arms ? 'yes' : 'no')}</div>`)
+    + `<h3>Material</h3><div class="chips">${chips('tex', CZ_TEX[k], v.tex)}</div>`;
+  $g('cz-cols').innerHTML = Object.entries(COL).map(([c, o]) => `<button type="button" data-col="${c}" class="${v.col === c ? 'on' : ''}" style="background:${o.hex}" title="${o.name}" aria-label="${o.name}"></button>`).join('');
+  $g('cz-name').value = v.name; $g('cz-name').placeholder = k === 'chair' ? 'My chair' : 'My table';
+  czDraw();
+}
+function czShow(on) {
+  CZ.open = on; $g('b-custom').hidden = !on; $g('b-shop').hidden = on;
+}
+function czOpen(kind, key) {   // key: start from one of your saved designs
+  CZ.from = key || null; CZ.kind = kind;
+  if (key) CZ[kind] = czClamp(kind, CATALOGUE[key].mine);
+  BLD.sel = null; BLD.tool = null; renderInv(); drawBuildOverlay(); czShow(true); czRender();
+}
+function czSave() {
+  const kind = CZ.kind, design = czClamp(kind, {...CZ[kind], name: $g('cz-name').value.trim()});
+  const L = czList();
+  if (!design.name) { let n = 1; const used = new Set(L.map(e => e.design.name)); while (used.has(`My ${kind} ${n}`)) n++; design.name = `My ${kind} ${n}`; }
+  const key = 'my' + Date.now().toString(36);
+  czRegister(key, kind, design);
+  // changing a design that stands nowhere in the room replaces it; pieces already placed keep the design they were made with
+  if (CZ.from && !S.items.some(it => it.type === CZ.from)) czForget(CZ.from);
+  L.splice(0, L.length, ...czList(), {key, design: {kind, ...design}});
+  czStore(L); const stored = LS.get(CZ_KEY).includes(key);
+  czListInv(key, kind); UI.invThumbs[key] = czThumb(key, 200);
+  CZ[kind] = {...design, name: ''}; CZ.from = null;
+  czShow(false); BLD.cat = kind === 'chair' ? 'chairs' : 'tables'; BLD.sel = key; renderInv(); drawBuildOverlay();
+  bmsg(`${design.name} is ready: click the floor to place it.${stored ? '' : ' This browser would not keep it for next time.'}`);
+}
+function czForget(key) {   // out of the inventory and the saved list; pieces already placed stay
+  czStore(czList().filter(e => e.key !== key));
+  const i = INV.findIndex(e => e[0] === key); if (i >= 0) INV.splice(i, 1);
+  if (BLD.sel === key) BLD.sel = null;
+}
+$g('cz-open').onclick = () => czOpen(BLD.cat === 'tables' ? 'table' : 'chair');
+$g('cz-cancel').onclick = () => { CZ.from = null; czShow(false); renderInv(); };
+$g('cz-save').onclick = czSave;
+$g('cz-name').oninput = e => { CZ[CZ.kind].name = e.target.value; };
+$g('b-custom').addEventListener('input', e => {
+  const p = e.target.dataset.p; if (!p) return;
+  const v = CZ[CZ.kind]; v[p] = +e.target.value; e.target.nextElementSibling.textContent = v[p] + ' cm';
+  if (CZ.kind === 'table' && v.shape === 'round' && p === 'w') v.d = Math.min(100, v.w);
+  czDraw();
+});
+$g('b-custom').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.kind) { CZ.kind = d.kind; CZ.from = null; }
+  else if (d.col) CZ[CZ.kind].col = d.col;
+  else if (d.tex) CZ[CZ.kind].tex = d.tex;
+  else if (d.back) CZ.chair.back = d.back;
+  else if (d.arms) CZ.chair.arms = d.arms === 'yes';
+  else if (d.shape) { CZ.table.shape = d.shape; if (d.shape === 'round') { CZ.table.w = Math.min(100, CZ.table.w); CZ.table.d = CZ.table.w; } }
+  else return;
+  czRender();
+});
+$g('b-sel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !b.dataset.cz || !CATALOGUE[BLD.sel]) return;
+  if (b.dataset.cz === 'edit') czOpen(CATALOGUE[BLD.sel].mine.kind, BLD.sel);
+  else { const n = CATALOGUE[BLD.sel].name; czForget(BLD.sel); renderInv(); drawBuildOverlay(); bmsg(`${n} removed from your designs.`); }
+});
 
 window.__cafe = {R3, semSnap, semApply, semChanged, COMF, P, FORMS, TEX, COL, DIM, SEM_BASE, get S() { return S; }, neighbours, astar, occGrid, counterCells, counterConnected, outletsSupported, unitsFor, unitOf, surfOf, seatList, CATALOGUE, viewWeight, eyeOf, sightLine, addPlat: (x, y) => { if (isFloor(x, y)) PLATFORMS.add(y * COLS + x); }, setCell: (x, y, ch) => { if (isFloor(x, y)) GRID[y][x] = ch; }, stageMap, get S() { return S; }, get SEL() { return SEL; }, canShift, tryShift, planWorks, fitsAt, get view() { return view; }, get palType() { return palType; }, select: k => { palType = k; renderPalette(); }, refreshFixtures, get D() { return D; }, startDay, tick, makePod, measureSeat, perceivedRaw, tryPlace,
                  setPal: k => { palType = k; }, freshState: (empty, plan) => { if (plan) setPlan(plan); S = freshState(empty); D = null; }, get PLANS() { return PLANS; }, setPlan, canPlace, zeroCafe, uniqParts, detectFormations, setFace: f => { face = f; }};

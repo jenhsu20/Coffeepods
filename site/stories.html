@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ending stories · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="game-artifacts.html">Game mechanics</a> / Ending stories</div>
+  </div>
+
+  <h1>Ending <em>stories</em></h1>
+  <p class="lede">When a day closes, and again when the run ends, the game tells you what happened as a short story. The simulation produces the facts by fixed rules, and Claude, a language model, turns them into prose.</p>
+  <p class="pills"><span class="pill ai">AI</span> a language model (Claude) is at work here<span class="pill" style="margin-left:14px">no AI</span> fixed rules and arithmetic</p>
+
+  <div class="flow four">
+    <div><b>1</b>The café is simulated and everything that happens is counted <span class="pill">no AI</span></div>
+    <span>→</span>
+    <div><b>2</b>The counts are packed into a structured data file <span class="pill">no AI</span></div>
+    <span>→</span>
+    <div><b>3</b>The data is sent with written instructions on what the game is and how to write <span class="pill">no AI</span></div>
+    <span>→</span>
+    <div><b>4</b>Claude writes the story, and it appears on screen as it is written <span class="pill ai">AI</span></div>
+  </div>
+
+  <h2 class="group">Two stories</h2>
+  <div class="tablewrap"><table><thead><tr><th>Story</th><th>When it is written</th><th>What it covers</th><th>Length</th></tr></thead><tbody><tr><td>Today’s story</td><td>when a day closes</td><td>that day only</td><td>a headline and one short paragraph, six sentences at most</td></tr><tr><td>The story of the run</td><td>on the ending summary</td><td>the patterns across every day: what kept happening, what changed, which pieces and visits mattered, and what unfamiliar furniture did</td><td>a headline, two or three paragraphs, then 3–4 bullets on social health and money</td></tr></tbody></table></div>
+  <p class="prose">The daily stories are passed back in when the story of the run is written, so the ending can build on them.</p>
+
+  <h2 class="group">What Claude is given <span class="pill">no AI</span></h2>
+  <p class="prose">Claude does not watch the game or see the room. It reads numbers and names that the simulation recorded.</p>
+  <div class="tablewrap"><table><thead><tr><th>Data</th><th>Examples</th></tr></thead><tbody><tr><td>The café</td><td>its name and place, the design intent of a preset, or that the player built it</td></tr><tr><td>Scores and money</td><td>social health before and after, airspaceness, drinks sold, balance</td></tr><tr><td>Visitors</td><td>parties served and turned away, returning customers, length of stay, comfort</td></tr><tr><td>Visits by purpose</td><td>laptop work, a first date, reading and so on: how many went well, so-so or badly, and the seat used most</td></tr><tr><td>Floor activity</td><td>the share of time spent on each activity, and the pieces it gathered around</td></tr><tr><td>Furniture and groupings</td><td>the layout, how long each piece was used, how much attention it drew, and the table groups people sat in</td></tr><tr><td>Novelty</td><td>how unfamiliar the room is, who it drew in, who it unsettled, and the conversations it started</td></tr><tr><td>The day’s timeline</td><td>an hourly count of who was queueing, working, talking or sitting quietly, and logged events</td></tr><tr><td>Learned behaviours</td><td>only when learning mode is on</td></tr></tbody></table></div>
+  <p class="prose">The customers in this data are anonymous. Claude is told to give them no names.</p>
+
+  <h2 class="group">What Claude is told <span class="pill">no AI</span></h2>
+  <p class="prose">The instructions are written in advance and have four parts.</p>
+  <div class="tablewrap"><table><thead><tr><th>Part</th><th>What it says</th></tr></thead><tbody><tr><td>1. The simulation</td><td>how the café works: the floor grid, who visits, sight lines and attention, and what the two scores mean</td></tr><tr><td>2. This version of the game</td><td>visitors arrive with a purpose, visits are graded, and unfamiliar furniture draws some people and unsettles others</td></tr><tr><td>3. Writing style</td><td>the voice and structure, quoted below</td></tr><tr><td>4. Which story</td><td>one day, or the whole run</td></tr></tbody></table></div>
+  <div class="quote"><p>“Write for the person who designed the café, in simple narrative language. Think succinct but descriptive, like Joan Didion or Kazuo Ishiguro. Synthesize the facts and data points collected and summarize them by inventing a story which explains what happened.”</p><cite>The writing style instruction in the game</cite></div>
+  <p class="prose">This style text is kept apart from the rest as a reusable “skill” file. In developer mode it can be edited or replaced, and the story is then rewritten in the new style.</p>
+
+  <h2 class="group">Reading the stories <span class="pill ai">AI</span></h2>
+  <div class="how"><b>Facts and interpretation</b>The numbers come from the simulation. The story that links them is Claude’s interpretation: it is asked to invent a narrative that explains the day, so its reasons for why something happened are a reading of the data, not a measurement. The story changes no score.</div>
+
+  <h2 class="group">When Claude is not available <span class="pill">no AI</span></h2>
+  <p class="prose">The game fills fixed sentences with the same numbers: how many parties came, how social health moved, the most common visit and what novelty did. This is what happens in the copy of the game on this website. Claude writes the stories when the game runs inside Claude, or when an API key is added in developer mode. A line under each story says which of the two wrote it.</p>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>
