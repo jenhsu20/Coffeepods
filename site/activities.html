@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Learned activities · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="game-artifacts.html">Game mechanics</a> / Learned activities</div>
+  </div>
+
+  <h1>Learned <em>activities</em></h1>
+  <p class="lede">With learning mode switched on, a café can develop habits of its own. A group of furniture that people keep using comes to mean something, the way a corner of a real café becomes where strangers end up talking. The game calls these learned behaviours.</p>
+  <p class="pills"><span class="pill ai">AI</span> a language model (Claude) is at work here<span class="pill" style="margin-left:14px">no AI</span> fixed rules and arithmetic</p>
+
+  <div class="flow four">
+    <div><b>1</b>The furniture is read as groups, each described by its features <span class="pill">no AI</span></div>
+    <span>→</span>
+    <div><b>2</b>At closing, the game notes which features went with more talk or better visits <span class="pill">no AI</span></div>
+    <span>→</span>
+    <div><b>3</b>A new activity is invented for the most telling group <span class="pill ai">AI</span></div>
+    <span>→</span>
+    <div><b>4</b>Over the following days it grows or fades, depending on how visits go <span class="pill">no AI</span></div>
+  </div>
+
+  <div class="how"><b>Turning it on</b>Press Learning mode on the game’s start menu. It is off unless switched on.</div>
+
+  <h2 class="group">Reading the room <span class="pill">no AI</span></h2>
+  <p class="prose">Pieces that touch, or share a table, are treated as one group if at least one of them is a seat. Each group is described by features from a fixed list of 29.</p>
+  <div class="tablewrap"><table><thead><tr><th>Kind of feature</th><th>Examples</th></tr></thead><tbody><tr><td>Size and facing</td><td>one seat or five and more; turned inward, in a row, or turned away</td></tr><tr><td>Seats and tables</td><td>soft lounge seating, high stools; one long shared table, a low coffee table, no table</td></tr><tr><td>Architecture</td><td>sunk in a pit, up on a platform or deck, enclosed by panels, inside a birdcage pod</td></tr><tr><td>Surroundings</td><td>under a lamp, by a window, among plants, near art, beside the counter or a door, against a wall or out in the open</td></tr><tr><td>Novelty</td><td>with something startling in it</td></tr></tbody></table></div>
+
+  <h2 class="group">Noticing patterns <span class="pill">no AI</span></h2>
+  <p class="prose">At closing, each group with at least two visits is compared with the rest of the room: did strangers talk more there, and did visits go better or worse? Each of its features is nudged up or down by the answer. Features that keep turning up alongside talk or good visits build stronger links, and links that stop being confirmed slowly fade.</p>
+
+  <h2 class="group">Inventing an activity <span class="pill ai">AI</span></h2>
+  <p class="prose">The game picks the group whose results stand out most and that no activity yet explains. At most one activity is invented each day. Claude is told what is in the group, how its visits compared with the room, who used it, what has already been learned and what has faded. It is asked for something grounded in how people behave in rooms, specific to that group, plausible and a little surprising.</p>
+  <div class="tablewrap"><table><thead><tr><th>Claude replies with</th><th>What the game does with it</th></tr></thead><tbody><tr><td>a name, and what people do</td><td>shown at closing and in the day’s log</td></tr><tr><td>why it happens</td><td>one sentence on the human behaviour behind it</td></tr><tr><td>which features it needs</td><td>decides which groups can have it</td></tr><tr><td>its effect on talk, length of stay and visit quality</td><td>changes what happens to people who sit there</td></tr><tr><td>which reasons for visiting it attracts</td><td>draws up to three kinds of visit to those seats</td></tr><tr><td>three short moments</td><td>appear in the log as things a witness saw</td></tr></tbody></table></div>
+  <p class="prose">The reply must follow a set format, and every effect is held within fixed limits, so an invented activity cannot take over the simulation.</p>
+
+  <h2 class="group">Growing and fading <span class="pill">no AI</span></h2>
+  <p class="prose">A new activity starts weak and takes effect from the next day. It grows while the people it touches do about as well as the rest of the room or better, and loses strength faster than it gained it when they do worse.</p>
+  <div class="tablewrap"><table><thead><tr><th>Stage</th><th>Meaning</th></tr></thead><tbody><tr><td>On trial</td><td>just invented; its effects are small</td></tr><tr><td>Forming</td><td>it has held up for a while</td></tr><tr><td>Embedded</td><td>a settled habit of that kind of group, with strong effects</td></tr><tr><td>Fading</td><td>its visits are going badly, or it has not been used for a long time; if it gets too weak it is dropped</td></tr></tbody></table></div>
+  <p class="prose">A group with most, but not all, of the needed features picks up the activity at half strength, so a habit can spread to similar corners. What has been learned is remembered in the browser from one run and café to the next, up to 14 activities at a time, until the player chooses to forget it.</p>
+
+  <h2 class="group">When Claude is not available <span class="pill">no AI</span></h2>
+  <p class="prose">The game chooses from eight activities written in advance, based on research about how rooms shape behaviour, and adds one only when a group has the features it needs. This is what happens in the copy of the game on this website. They grow and fade in the same way.</p>
+  <div class="tablewrap"><table><thead><tr><th>Activity</th><th>Needs</th><th>What people do</th></tr></thead><tbody><tr><td>Passing the plate</td><td>one long shared table, five or more seats</td><td>Strangers at the long table start offering each other what they ordered, and the table turns into one conversation.</td></tr><tr><td>The pit huddle</td><td>sunk in a pit, seats turned in toward each other</td><td>People in the pit lean in and lower their voices, and whoever sits down at the edge is pulled into the circle.</td></tr><tr><td>Window watching</td><td>by a window, seats in a row all facing one way</td><td>People in the row by the window watch the street together and comment on passers-by to whoever is next to them.</td></tr><tr><td>Lamplit confidences</td><td>under a lamp, two seats</td><td>Pairs under the lamp drop into private talk, and the room leaves them alone.</td></tr><tr><td>The green hush</td><td>among plants, screened by a half wall, glass or plants</td><td>Behind the plants people talk quietly and settle in, as if they had stepped out of the café.</td></tr><tr><td>Counter regulars</td><td>high stools, beside the counter</td><td>People on the stools by the counter talk with the barista and then with each other, like regulars at a bar.</td></tr><tr><td>Lounge sprawl</td><td>soft, low lounge seating, a low coffee table</td><td>People around the low table put their feet up and spread out, and stay much longer than they meant to.</td></tr><tr><td>The lookout</td><td>up on a deck</td><td>People on the deck watch the room below and wave down to friends coming in.</td></tr></tbody></table></div>
+
+  <div class="how"><b>What it changes</b>Learned activities alter conversations, length of stay, visit quality and who sits where. Through these they can move social health and money. Airspaceness is still calculated from the room itself.</div>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>
