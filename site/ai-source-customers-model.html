@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>customers model.py · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="ai-use.html">AI Use</a> / <a href="ai-semantic-graphs.html">Semantic graphs</a> / customers model.py</div>
+  </div>
+
+  <h1 class="file">customers model.py</h1>
+  <p class="lede">The customer layer: who comes in, what their visit feels like, and how each piece pushes on each need. All scores are draft design judgements, not measured data.</p>
+  <p class="pills"><span class="pill p-interpreted">interpreted</span></p>
+<h2 class="group">Needs</h2>
+<div class="tablewrap "><table><thead><tr><th>Need</th><th>At 100</th><th>What drains it</th></tr></thead><tbody><tr><td>Comfort</td><td>body at ease</td><td>Sitting still; hard, backless or badly matched seats drain it faster.</td></tr><tr><td>Attention</td><td>able to concentrate</td><td>Falls over time; glare, a crowded table, low energy and discomfort speed it up; a restroom trip breaks it.</td></tr><tr><td>Hunger</td><td>not hungry</td><td>Falls slowly; buying food refills it, but eating at the wrong table height is unpleasant.</td></tr><tr><td>Energy</td><td>alert</td><td>Falls steadily; each coffee lifts it.</td></tr><tr><td>Bladder</td><td>no need to go</td><td>Falls, faster in the 45 minutes after each drink; below 20 the customer leaves the seat for the restroom.</td></tr><tr><td>Social</td><td>feels connected</td><td>For people who came together, rises when seats and tables face each other; falls when the layout splits them.</td></tr><tr><td>Privacy</td><td>feels unobserved</td><td>Set by the setting: high backs, walls and pools of light raise it; benches, bars and bright track light lower it.</td></tr><tr><td>Mood</td><td>happy to stay</td><td>Not a need of its own: a weighted mean of the others, using how much this kind of customer cares about each. Below 30, they leave early.</td></tr></tbody></table></div><h2 class="group">Customers</h2>
+<div class="tablewrap "><table><thead><tr><th>Customer</th><th>Description</th><th>Comes to do</th><th>Planned stay (min)</th></tr></thead><tbody><tr><td>Remote worker</td><td>Laptop, calls, a charger. Plans to stay most of the afternoon.</td><td>Solo laptop work, Video and phone calls, Charging a phone or laptop, Staying all day as a living room</td><td>150</td></tr><tr><td>Student</td><td>Studying or a group project. Long stay on a small budget.</td><td>Studying and cramming, Group project / coworking, Writing, journaling, sketching, Filming content (&quot;study with me&quot;)</td><td>180</td></tr><tr><td>Commuter</td><td>Orders, waits, maybe an espresso at the bar, then gone.</td><td>Waiting in line and ordering, Espresso at the bar, Waiting for a pickup order</td><td>8</td></tr><tr><td>Two friends</td><td>Catching up, a date, or a hard conversation over coffee and a pastry.</td><td>Catching up with a friend, First date, Difficult conversation or breakup, Eating a meal or pastry</td><td>60</td></tr><tr><td>Parent with a baby</td><td>Needs to sit comfortably, feed the baby, and not feel watched.</td><td>Nursing or feeding a baby, Eating a meal or pastry, Waiting out the weather / killing time</td><td>45</td></tr><tr><td>Neighbourhood regular</td><td>Reads, people-watches, chats with staff. Comes most days.</td><td>People-watching, Waiting out the weather / killing time, Reading for pleasure, Listening to music, zoning out</td><td>75</td></tr><tr><td>Tourist</td><td>A break between sights: photographs the drink, eats, watches the street.</td><td>Photographing the drink, Eating a meal or pastry, People-watching</td><td>30</td></tr><tr><td>Group of four</td><td>Book club, board games or a work session around one table.</td><td>Group hangout / book club, Board games and chess, Group project / coworking</td><td>120</td></tr></tbody></table></div><h2 class="group">How much each customer cares</h2>
+<div class="tablewrap "><table><thead><tr><th>Customer</th><th>Comfort</th><th>Attention</th><th>Hunger</th><th>Energy</th><th>Bladder</th><th>Social</th><th>Privacy</th></tr></thead><tbody><tr><td>Remote worker</td><td>22%</td><td>30%</td><td>8%</td><td>15%</td><td>8%</td><td>0%</td><td>17%</td></tr><tr><td>Student</td><td>18%</td><td>30%</td><td>12%</td><td>15%</td><td>8%</td><td>7%</td><td>10%</td></tr><tr><td>Commuter</td><td>15%</td><td>0%</td><td>15%</td><td>50%</td><td>10%</td><td>0%</td><td>10%</td></tr><tr><td>Two friends</td><td>20%</td><td>0%</td><td>12%</td><td>5%</td><td>8%</td><td>38%</td><td>17%</td></tr><tr><td>Parent with a baby</td><td>32%</td><td>0%</td><td>13%</td><td>10%</td><td>13%</td><td>7%</td><td>25%</td></tr><tr><td>Neighbourhood regular</td><td>32%</td><td>8%</td><td>10%</td><td>8%</td><td>14%</td><td>20%</td><td>8%</td></tr><tr><td>Tourist</td><td>25%</td><td>0%</td><td>25%</td><td>18%</td><td>17%</td><td>10%</td><td>5%</td></tr><tr><td>Group of four</td><td>25%</td><td>8%</td><td>10%</td><td>7%</td><td>10%</td><td>40%</td><td>0%</td></tr></tbody></table></div><h2 class="group">Seats: scores from -2 to +2</h2>
+<div class="tablewrap "><table><thead><tr><th>Piece</th><th>Comfort</th><th>Attention</th><th>Social</th><th>Privacy</th><th>Height</th><th>Note</th></tr></thead><tbody><tr><td>699 Superleggera</td><td>-0.5</td><td>0</td><td>1</td><td>0</td><td>sit</td><td>Light and elegant; the woven seat has little padding.</td></tr><tr><td>B.K.F. Chair</td><td>1.5</td><td>-2</td><td>-1</td><td>0</td><td>lounge</td><td>Slung back: relaxed, but no way to work at a table.</td></tr><tr><td>Barcelona Chair</td><td>1.5</td><td>-2</td><td>-1</td><td>0</td><td>lounge</td><td>Deep lounge seat; too low and reclined for a laptop.</td></tr><tr><td>No. 45 Chair</td><td>2</td><td>-1</td><td>0</td><td>1</td><td>lounge</td><td>Padded with arms: stays comfortable for hours, but sits low.</td></tr><tr><td>Folding Lawn Chair</td><td>0.5</td><td>-2</td><td>1</td><td>-1</td><td>lounge</td><td>Casual and social; webbing sags, no table height.</td></tr><tr><td>No. 14 Chair</td><td>-0.5</td><td>0.5</td><td>1</td><td>0</td><td>sit</td><td>Fine for 45 minutes; the cane or wood seat gets hard after that.</td></tr><tr><td>Kramer Chair</td><td>-0.5</td><td>0.5</td><td>1</td><td>0</td><td>sit</td><td>Same as the No. 14: good for a coffee, hard for an afternoon.</td></tr><tr><td>Eames Plastic Side Chair</td><td>0.5</td><td>1</td><td>0.5</td><td>0</td><td>sit</td><td>Shell fits the back; good working posture.</td></tr><tr><td>Tolix H Stool</td><td>-2</td><td>0</td><td>0.5</td><td>-1</td><td>perch</td><td>Backless steel perch: quick stops only.</td></tr><tr><td>Stool 60</td><td>-2</td><td>-1</td><td>0</td><td>-1</td><td>low</td><td>Low and backless; nothing to lean on.</td></tr><tr><td>Aeron Chair</td><td>2</td><td>2</td><td>-1</td><td>0</td><td>sit</td><td>Office chair: built for long concentrated work.</td></tr><tr><td>Sacco</td><td>1</td><td>-2</td><td>0</td><td>0.5</td><td>low</td><td>Sinks you down; restful, not for work.</td></tr><tr><td>B33</td><td>0</td><td>0.5</td><td>0.5</td><td>0</td><td>sit</td><td>Springy cantilever; neutral.</td></tr><tr><td>Sitzmaschine</td><td>2</td><td>-1.5</td><td>-1</td><td>1</td><td>lounge</td><td>Reclining: a reading or napping chair.</td></tr><tr><td>Monobloc Chair</td><td>-1</td><td>0</td><td>1</td><td>-0.5</td><td>sit</td><td>Cheap and stackable; gets sticky and hard.</td></tr><tr><td>Long Wooden Bench</td><td>-1.5</td><td>0</td><td>2</td><td>-2</td><td>sit</td><td>No back, shoulder to shoulder with strangers.</td></tr><tr><td>Tufted Banquette</td><td>1</td><td>0.5</td><td>1.5</td><td>1</td><td>sit</td><td>Padded, back to the wall: lets people linger and watch the room.</td></tr><tr><td>Metal Bar Stool</td><td>-1.5</td><td>0</td><td>0.5</td><td>-1</td><td>perch</td><td>Bar perch with a footrest; on display to the room.</td></tr><tr><td>Windsor Chair</td><td>0</td><td>0.5</td><td>1</td><td>0</td><td>sit</td><td>Spindle back supports, seat is hard wood.</td></tr><tr><td>Folding Bistro Chair</td><td>-1</td><td>0</td><td>1</td><td>-0.5</td><td>sit</td><td>Slatted and upright; sidewalk seating.</td></tr><tr><td>Standing (no seat)</td><td>-2.5</td><td>-1</td><td>0.5</td><td>-1</td><td>stand</td><td>Standing at the counter or by the door.</td></tr></tbody></table></div><h2 class="group">Tables: scores from -2 to +2</h2>
+<div class="tablewrap "><table><thead><tr><th>Piece</th><th>Attention</th><th>Social</th><th>Privacy</th><th>Eating</th><th>Height</th><th>Note</th></tr></thead><tbody><tr><td>Square Café Table</td><td>1</td><td>1</td><td>0</td><td>1</td><td>sit</td><td>Room for a laptop or a plate and a cup.</td></tr><tr><td>Bar Ledge</td><td>0.5</td><td>-1</td><td>1</td><td>0.5</td><td>bar</td><td>Faces the wall: private but alone.</td></tr><tr><td>Round Bistro Table</td><td>-0.5</td><td>1.5</td><td>0</td><td>1</td><td>sit</td><td>Small top: cosy for two, crowded with a laptop.</td></tr><tr><td>Farmhouse Table</td><td>0.5</td><td>2</td><td>-2</td><td>1</td><td>sit</td><td>Communal: easy to join, hard to be private.</td></tr><tr><td>Tray Side Table</td><td>-1.5</td><td>-0.5</td><td>0.5</td><td>-0.5</td><td>lounge</td><td>Holds a cup, not a laptop or a meal.</td></tr><tr><td>Low Coffee Table</td><td>-2</td><td>1.5</td><td>0</td><td>-1</td><td>lounge</td><td>Gathers a group; you eat hunched over.</td></tr><tr><td>No table</td><td>-2</td><td>0</td><td>0</td><td>-2</td><td>none</td><td>Cup in hand, plate on the knee.</td></tr></tbody></table></div><h2 class="group">Lights: scores from -2 to +2</h2>
+<div class="tablewrap "><table><thead><tr><th>Piece</th><th>Comfort</th><th>Attention</th><th>Social</th><th>Privacy</th><th>Note</th></tr></thead><tbody><tr><td>Bare Bulb Pendant</td><td>0.5</td><td>-0.5</td><td>0.5</td><td>0</td><td>Warm but glary at eye level.</td></tr><tr><td>Enamel Dome Pendant</td><td>0.5</td><td>1</td><td>0.5</td><td>1</td><td>A pool of light over each table makes a small room within the room.</td></tr><tr><td>Opal Globe Pendant</td><td>0.5</td><td>0.5</td><td>0</td><td>0</td><td>Soft even glow; neutral.</td></tr><tr><td>Track Lighting</td><td>-0.5</td><td>1</td><td>-0.5</td><td>-1</td><td>Bright and directional: easy to read, feels exposed.</td></tr><tr><td>Swing-Arm Wall Sconce</td><td>0.5</td><td>1</td><td>0</td><td>1</td><td>Task light at the seat; marks out a corner.</td></tr><tr><td>Mushroom Table Lamp</td><td>1</td><td>0.5</td><td>0.5</td><td>1.5</td><td>Lamp on the table: intimate, like a living room.</td></tr><tr><td>Tripod Floor Lamp</td><td>1</td><td>1.5</td><td>-0.5</td><td>0.5</td><td>Reading light beside a lounge chair.</td></tr><tr><td>String Lights</td><td>1</td><td>-1</td><td>1</td><td>0</td><td>Festive, too dim to work by.</td></tr><tr><td>Neon Sign</td><td>0</td><td>-1</td><td>0.5</td><td>-0.5</td><td>A backdrop for photos; harsh colour to work under.</td></tr></tbody></table></div><h2 class="group">The file</h2>
+<details><summary>Show customers_model.py</summary><pre><code>&quot;&quot;&quot;Customer layer for the Café Furniture Graph -&gt; customers_model.json
+Personas (who comes in), needs (what their visit feels like), and how each catalogue piece
+pushes on each need. All scores are draft design judgements on a -2..+2 scale, meant to be edited.&quot;&quot;&quot;
+import json
+
+NEEDS = [  # id, name, what 100 means, what drains it, colour slot
+    dict(id=&#x27;N1&#x27;, key=&#x27;comfort&#x27;, name=&#x27;Comfort&#x27;, full=&#x27;body at ease&#x27;, drain=&#x27;Sitting still; hard, backless or badly matched seats drain it faster.&#x27;),
+    dict(id=&#x27;N2&#x27;, key=&#x27;focus&#x27;, name=&#x27;Attention&#x27;, full=&#x27;able to concentrate&#x27;, drain=&#x27;Falls over time; glare, a crowded table, low energy and discomfort speed it up; a restroom trip breaks it.&#x27;),
+    dict(id=&#x27;N3&#x27;, key=&#x27;hunger&#x27;, name=&#x27;Hunger&#x27;, full=&#x27;not hungry&#x27;, drain=&#x27;Falls slowly; buying food refills it, but eating at the wrong table height is unpleasant.&#x27;),
+    dict(id=&#x27;N4&#x27;, key=&#x27;energy&#x27;, name=&#x27;Energy&#x27;, full=&#x27;alert&#x27;, drain=&#x27;Falls steadily; each coffee lifts it.&#x27;),
+    dict(id=&#x27;N5&#x27;, key=&#x27;bladder&#x27;, name=&#x27;Bladder&#x27;, full=&#x27;no need to go&#x27;, drain=&#x27;Falls, faster in the 45 minutes after each drink; below 20 the customer leaves the seat for the restroom.&#x27;),
+    dict(id=&#x27;N6&#x27;, key=&#x27;social&#x27;, name=&#x27;Social&#x27;, full=&#x27;feels connected&#x27;, drain=&#x27;For people who came together, rises when seats and tables face each other; falls when the layout splits them.&#x27;),
+    dict(id=&#x27;N7&#x27;, key=&#x27;privacy&#x27;, name=&#x27;Privacy&#x27;, full=&#x27;feels unobserved&#x27;, drain=&#x27;Set by the setting: high backs, walls and pools of light raise it; benches, bars and bright track light lower it.&#x27;),
+    dict(id=&#x27;N0&#x27;, key=&#x27;mood&#x27;, name=&#x27;Mood&#x27;, full=&#x27;happy to stay&#x27;, drain=&#x27;Not a need of its own: a weighted mean of the others, using how much this kind of customer cares about each. Below 30, they leave early.&#x27;),
+]
+
+# weights over comfort, focus, hunger, energy, bladder, social, privacy (sum to 1)
+PERSONAS = [
+    dict(id=&#x27;C1&#x27;, name=&#x27;Remote worker&#x27;, desc=&#x27;Laptop, calls, a charger. Plans to stay most of the afternoon.&#x27;, acts=[&#x27;A01&#x27;,&#x27;A05&#x27;,&#x27;A23&#x27;,&#x27;A24&#x27;], dwell=150, eats=True, refill=True,
+         w=dict(comfort=.22, focus=.30, hunger=.08, energy=.15, bladder=.08, social=0, privacy=.17), start=dict(hunger=60, energy=45)),
+    dict(id=&#x27;C2&#x27;, name=&#x27;Student&#x27;, desc=&#x27;Studying or a group project. Long stay on a small budget.&#x27;, acts=[&#x27;A02&#x27;,&#x27;A06&#x27;,&#x27;A07&#x27;,&#x27;A29&#x27;], dwell=180, eats=False, refill=True,
+         w=dict(comfort=.18, focus=.30, hunger=.12, energy=.15, bladder=.08, social=.07, privacy=.10), start=dict(hunger=50, energy=40)),
+    dict(id=&#x27;C3&#x27;, name=&#x27;Commuter&#x27;, desc=&#x27;Orders, waits, maybe an espresso at the bar, then gone.&#x27;, acts=[&#x27;A08&#x27;,&#x27;A09&#x27;,&#x27;A10&#x27;], dwell=8, eats=False, refill=False,
+         w=dict(comfort=.15, focus=0, hunger=.15, energy=.50, bladder=.10, social=0, privacy=.10), start=dict(hunger=55, energy=25)),
+    dict(id=&#x27;C4&#x27;, name=&#x27;Two friends&#x27;, desc=&#x27;Catching up, a date, or a hard conversation over coffee and a pastry.&#x27;, acts=[&#x27;A13&#x27;,&#x27;A14&#x27;,&#x27;A15&#x27;,&#x27;A11&#x27;], dwell=60, eats=True, refill=False,
+         w=dict(comfort=.20, focus=0, hunger=.12, energy=.05, bladder=.08, social=.38, privacy=.17), start=dict(hunger=55, energy=55)),
+    dict(id=&#x27;C5&#x27;, name=&#x27;Parent with a baby&#x27;, desc=&#x27;Needs to sit comfortably, feed the baby, and not feel watched.&#x27;, acts=[&#x27;A21&#x27;,&#x27;A11&#x27;,&#x27;A22&#x27;], dwell=45, eats=True, refill=False,
+         w=dict(comfort=.32, focus=0, hunger=.13, energy=.10, bladder=.13, social=.07, privacy=.25), start=dict(hunger=50, energy=35)),
+    dict(id=&#x27;C6&#x27;, name=&#x27;Neighbourhood regular&#x27;, desc=&#x27;Reads, people-watches, chats with staff. Comes most days.&#x27;, acts=[&#x27;A18&#x27;,&#x27;A22&#x27;,&#x27;A25&#x27;,&#x27;A27&#x27;], dwell=75, eats=True, refill=True,
+         w=dict(comfort=.32, focus=.08, hunger=.10, energy=.08, bladder=.14, social=.20, privacy=.08), start=dict(hunger=65, energy=55)),
+    dict(id=&#x27;C7&#x27;, name=&#x27;Tourist&#x27;, desc=&#x27;A break between sights: photographs the drink, eats, watches the street.&#x27;, acts=[&#x27;A12&#x27;,&#x27;A11&#x27;,&#x27;A18&#x27;], dwell=30, eats=True, refill=False,
+         w=dict(comfort=.25, focus=0, hunger=.25, energy=.18, bladder=.17, social=.10, privacy=.05), start=dict(hunger=40, energy=35)),
+    dict(id=&#x27;C8&#x27;, name=&#x27;Group of four&#x27;, desc=&#x27;Book club, board games or a work session around one table.&#x27;, acts=[&#x27;A16&#x27;,&#x27;A17&#x27;,&#x27;A06&#x27;], dwell=120, eats=True, refill=True,
+         w=dict(comfort=.25, focus=.08, hunger=.10, energy=.07, bladder=.10, social=.40, privacy=0), start=dict(hunger=60, energy=50)),
+]
+
+# piece scores: c=comfort f=attention s=social p=privacy, level, eat (tables), note
+SEATS = {
+ &#x27;01&#x27;:dict(c=-.5,f=0,s=1,p=0,lvl=&#x27;sit&#x27;,note=&#x27;Light and elegant; the woven seat has little padding.&#x27;),
+ &#x27;02&#x27;:dict(c=1.5,f=-2,s=-1,p=0,lvl=&#x27;lounge&#x27;,note=&#x27;Slung back: relaxed, but no way to work at a table.&#x27;),
+ &#x27;03&#x27;:dict(c=1.5,f=-2,s=-1,p=0,lvl=&#x27;lounge&#x27;,note=&#x27;Deep lounge seat; too low and reclined for a laptop.&#x27;),
+ &#x27;04&#x27;:dict(c=2,f=-1,s=0,p=1,lvl=&#x27;lounge&#x27;,note=&#x27;Padded with arms: stays comfortable for hours, but sits low.&#x27;),
+ &#x27;05&#x27;:dict(c=.5,f=-2,s=1,p=-1,lvl=&#x27;lounge&#x27;,note=&#x27;Casual and social; webbing sags, no table height.&#x27;),
+ &#x27;06&#x27;:dict(c=-.5,f=.5,s=1,p=0,lvl=&#x27;sit&#x27;,note=&#x27;Fine for 45 minutes; the cane or wood seat gets hard after that.&#x27;),
+ &#x27;07&#x27;:dict(c=-.5,f=.5,s=1,p=0,lvl=&#x27;sit&#x27;,note=&#x27;Same as the No. 14: good for a coffee, hard for an afternoon.&#x27;),
+ &#x27;08&#x27;:dict(c=.5,f=1,s=.5,p=0,lvl=&#x27;sit&#x27;,note=&#x27;Shell fits the back; good working posture.&#x27;),
+ &#x27;09&#x27;:dict(c=-2,f=0,s=.5,p=-1,lvl=&#x27;perch&#x27;,note=&#x27;Backless steel perch: quick stops only.&#x27;),
+ &#x27;10&#x27;:dict(c=-2,f=-1,s=0,p=-1,lvl=&#x27;low&#x27;,note=&#x27;Low and backless; nothing to lean on.&#x27;),
+ &#x27;11&#x27;:dict(c=2,f=2,s=-1,p=0,lvl=&#x27;sit&#x27;,note=&#x27;Office chair: built for long concentrated work.&#x27;),
+ &#x27;12&#x27;:dict(c=1,f=-2,s=0,p=.5,lvl=&#x27;low&#x27;,note=&#x27;Sinks you down; restful, not for work.&#x27;),
+ &#x27;13&#x27;:dict(c=0,f=.5,s=.5,p=0,lvl=&#x27;sit&#x27;,note=&#x27;Springy cantilever; neutral.&#x27;),
+ &#x27;14&#x27;:dict(c=2,f=-1.5,s=-1,p=1,lvl=&#x27;lounge&#x27;,note=&#x27;Reclining: a reading or napping chair.&#x27;),
+ &#x27;15&#x27;:dict(c=-1,f=0,s=1,p=-.5,lvl=&#x27;sit&#x27;,note=&#x27;Cheap and stackable; gets sticky and hard.&#x27;),
+ &#x27;16&#x27;:dict(c=-1.5,f=0,s=2,p=-2,lvl=&#x27;sit&#x27;,note=&#x27;No back, shoulder to shoulder with strangers.&#x27;),
+ &#x27;17&#x27;:dict(c=1,f=.5,s=1.5,p=1,lvl=&#x27;sit&#x27;,note=&#x27;Padded, back to the wall: lets people linger and watch the room.&#x27;),
+ &#x27;18&#x27;:dict(c=-1.5,f=0,s=.5,p=-1,lvl=&#x27;perch&#x27;,note=&#x27;Bar perch with a footrest; on display to the room.&#x27;),
+ &#x27;19&#x27;:dict(c=0,f=.5,s=1,p=0,lvl=&#x27;sit&#x27;,note=&#x27;Spindle back supports, seat is hard wood.&#x27;),
+ &#x27;20&#x27;:dict(c=-1,f=0,s=1,p=-.5,lvl=&#x27;sit&#x27;,note=&#x27;Slatted and upright; sidewalk seating.&#x27;),
+ &#x27;stand&#x27;:dict(c=-2.5,f=-1,s=.5,p=-1,lvl=&#x27;stand&#x27;,name=&#x27;Standing (no seat)&#x27;,note=&#x27;Standing at the counter or by the door.&#x27;),
+}
+TABLES = {
+ &#x27;21&#x27;:dict(f=1,s=1,p=0,lvl=&#x27;sit&#x27;,eat=1,note=&#x27;Room for a laptop or a plate and a cup.&#x27;),
+ &#x27;22&#x27;:dict(f=.5,s=-1,p=1,lvl=&#x27;bar&#x27;,eat=.5,note=&#x27;Faces the wall: private but alone.&#x27;),
+ &#x27;23&#x27;:dict(f=-.5,s=1.5,p=0,lvl=&#x27;sit&#x27;,eat=1,note=&#x27;Small top: cosy for two, crowded with a laptop.&#x27;),
+ &#x27;24&#x27;:dict(f=.5,s=2,p=-2,lvl=&#x27;sit&#x27;,eat=1,note=&#x27;Communal: easy to join, hard to be private.&#x27;),
+ &#x27;25&#x27;:dict(f=-1.5,s=-.5,p=.5,lvl=&#x27;lounge&#x27;,eat=-.5,note=&#x27;Holds a cup, not a laptop or a meal.&#x27;),
+ &#x27;26&#x27;:dict(f=-2,s=1.5,p=0,lvl=&#x27;lounge&#x27;,eat=-1,note=&#x27;Gathers a group; you eat hunched over.&#x27;),
+ &#x27;none&#x27;:dict(f=-2,s=0,p=0,lvl=&#x27;none&#x27;,eat=-2,name=&#x27;No table&#x27;,note=&#x27;Cup in hand, plate on the knee.&#x27;),
+}
+LIGHTS = {
+ &#x27;31&#x27;:dict(f=-.5,s=.5,p=0,c=.5,note=&#x27;Warm but glary at eye level.&#x27;),
+ &#x27;32&#x27;:dict(f=1,s=.5,p=1,c=.5,note=&#x27;A pool of light over each table makes a small room within the room.&#x27;),
+ &#x27;33&#x27;:dict(f=.5,s=0,p=0,c=.5,note=&#x27;Soft even glow; neutral.&#x27;),
+ &#x27;34&#x27;:dict(f=1,s=-.5,p=-1,c=-.5,note=&#x27;Bright and directional: easy to read, feels exposed.&#x27;),
+ &#x27;35&#x27;:dict(f=1,s=0,p=1,c=.5,note=&#x27;Task light at the seat; marks out a corner.&#x27;),
+ &#x27;36&#x27;:dict(f=.5,s=.5,p=1.5,c=1,note=&#x27;Lamp on the table: intimate, like a living room.&#x27;),
+ &#x27;37&#x27;:dict(f=1.5,s=-.5,p=.5,c=1,note=&#x27;Reading light beside a lounge chair.&#x27;),
+ &#x27;38&#x27;:dict(f=-1,s=1,p=0,c=1,note=&#x27;Festive, too dim to work by.&#x27;),
+ &#x27;39&#x27;:dict(f=-1,s=.5,p=-.5,c=0,note=&#x27;A backdrop for photos; harsh colour to work under.&#x27;),
+}
+DEFAULT_SCENE = {&#x27;C3&#x27;:dict(seat=&#x27;stand&#x27;,table=&#x27;22&#x27;,light=&#x27;34&#x27;)}
+for p in PERSONAS: p[&#x27;scene&#x27;]=DEFAULT_SCENE.get(p[&#x27;id&#x27;],dict(seat=&#x27;06&#x27;,table=&#x27;21&#x27;,light=&#x27;33&#x27;))
+
+json.dump(dict(needs=NEEDS,personas=PERSONAS,seats=SEATS,tables=TABLES,lights=LIGHTS,
+               prices=dict(drink=5.5,food=6.5),
+               note=&#x27;Draft design judgements, not measured data. Edit customers_model.py to change them.&#x27;),
+          open(&#x27;customers_model.json&#x27;,&#x27;w&#x27;,encoding=&#x27;utf-8&#x27;),ensure_ascii=False,indent=1)
+print(&#x27;ok&#x27;)
+</code></pre></details>
+  <a class="btn" href="ai-semantic-graphs.html">← All sources</a>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>

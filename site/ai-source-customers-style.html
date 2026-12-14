@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>customers.css · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="ai-use.html">AI Use</a> / <a href="ai-semantic-graphs.html">Semantic graphs</a> / customers.css</div>
+  </div>
+
+  <h1 class="file">customers.css</h1>
+  <p class="lede">The styles added for the customer layer.</p>
+  <p class="pills"></p>
+<h2 class="group">What it does</h2>
+<div class="how"><b>Links</b>Line styles for what a customer does, cares about, and which pieces help or hurt a need.</div><div class="how"><b>Nodes</b>The shapes for customers and needs.</div><div class="how"><b>Panels</b>Layout for the visit figures and score bars.</div><h2 class="group">The file</h2>
+<details><summary>Show customers.css</summary><pre><code>/* customers layer */
+.link.does{stroke:var(--g5);stroke-opacity:.45;stroke-width:1.1}
+.link.cares{stroke:var(--ink);stroke-opacity:.3;stroke-dasharray:6 3;stroke-width:1.1}
+.link.feeds{stroke:var(--faint);stroke-opacity:.35;stroke-width:1}
+.link.helps{stroke:var(--ok);stroke-opacity:.6;stroke-width:1.4}
+.link.hurts{stroke:var(--accent);stroke-opacity:.6;stroke-width:1.4;stroke-dasharray:2 3}
+.cnode rect{fill:var(--ink);stroke:var(--ink)}
+.cnode text{font:600 12px var(--body);fill:var(--bg)}
+.cnode .head{fill:var(--bg)}
+.cnode.sel rect{stroke:var(--accent);stroke-width:3}
+.nnode path{fill:var(--raise);stroke-width:2}
+.nnode text{font:600 12px var(--body);fill:var(--ink)}
+.nnode.sel path{stroke-width:3.5;fill:var(--surface)}
+.simpick{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:12px;color:var(--soft)}
+.simpick label{display:inline-flex;gap:6px;align-items:center}
+.simpick select{font:500 12px var(--body);color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:4px 6px;max-width:220px}
+.simbody{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;padding:10px 12px;align-items:start}
+#sim-chart{width:100%;height:230px;display:block}
+.simaxis line{stroke:var(--line)} .simaxis text{font:500 10px var(--mono);fill:var(--faint)}
+.simline{fill:none;stroke-width:1.7;stroke-opacity:.9}
+.simline.mood{stroke-width:3.4;stroke-opacity:1}
+.simline.faded{stroke-opacity:.15}
+.simplan{stroke:var(--faint);stroke-dasharray:4 3}
+.simnote{font:500 10px var(--body);fill:var(--faint)}
+.simafter{fill:var(--bg);opacity:.7}
+.simsum{display:flex;flex-direction:column;gap:8px;min-width:0}
+.simsum .kicker{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+.simstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.simstats div{background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--soft)}
+.simstats b{font-size:18px;color:var(--ink)}
+.simstats small{display:block;color:var(--faint);font-size:11px}
+.simsum .why{margin:0;font-size:13px;color:var(--ink)}
+.simsum .why.early{color:var(--accent);font-weight:600}
+.simsum .warn{margin:0;font-size:12px;color:var(--soft)}
+.simkey{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:2px 4px;border-radius:4px;font:500 12px var(--body);color:var(--soft);cursor:pointer}
+.simkey i{display:inline-block;width:16px;height:2px;border-radius:1px}
+.simkey.on{background:var(--raise);color:var(--ink);outline:1px solid var(--line)}
+.dv{position:relative;height:8px;border-radius:4px;background:var(--line)}
+.dv::after{content:&quot;&quot;;position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--soft)}
+.dv i{position:absolute;top:0;bottom:0;border-radius:4px}
+.linkish{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line)}
+@media (max-width:760px){.simbody{grid-template-columns:1fr}}
+</code></pre></details>
+  <a class="btn" href="ai-semantic-graphs.html">← All sources</a>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>

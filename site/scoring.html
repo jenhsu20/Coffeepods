@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scoring · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="game-artifacts.html">Game mechanics</a> / Scoring</div>
+  </div>
+
+  <h1>Scoring</h1>
+  <p class="lede">The game keeps three scores for a café: social health, airspaceness and money. All three are calculated by fixed rules. AI writes about the results, and in one optional mode it also adds new behaviours to the room.</p>
+  <p class="pills"><span class="pill ai">AI</span> a language model (Claude) is at work here<span class="pill" style="margin-left:14px">no AI</span> fixed rules and arithmetic</p>
+
+  <div class="flow four">
+    <div><b>1</b>A day is simulated minute by minute: who arrives, where they sit, who talks <span class="pill">no AI</span></div>
+    <span>→</span>
+    <div><b>2</b>At closing, the three scores are calculated <span class="pill">no AI</span></div>
+    <span>→</span>
+    <div><b>3</b>The day and the whole run are written up as a story <span class="pill ai">AI</span></div>
+    <span>→</span>
+    <div><b>4</b>Learning mode only: a new behaviour is invented for a furniture group <span class="pill ai">AI</span></div>
+  </div>
+
+  <div class="how"><b>Fitted to examples</b>The design points for social health and the departure points for airspaceness are not measured or taken from research. They were fitted so that the game’s scores come close to scores given by hand to nine example cafés. <a href="#fit" style="color:var(--cyan)">See the comparison ↓</a></div>
+
+  <h2 class="group">Social health · 0 to 100 <span class="pill">no AI</span></h2>
+  <p class="prose">How much the room makes people talk, stay and come back. The design of the room sets the level, and what people did that day moves it up or down.</p>
+  <div class="how"><b>One day</b>design + (behaviour − 46), kept between 0 and 100. 46 is the behaviour score of the typical café used as the baseline.</div>
+  <div class="how"><b>Score on screen</b>70% yesterday’s score + 30% today’s, starting at 46. The room cards on the game’s start menu show a single day’s score.</div>
+  <h3 class="sub">Design</h3>
+  <div class="tablewrap"><table><thead><tr><th>Part</th><th>What is measured</th><th>Points</th></tr></thead><tbody><tr><td>Seats</td><td>number of seats, full marks at 40</td><td>up to 45.4</td></tr><tr><td>Architecture</td><td>share of the floor raised into platforms, decks and stages</td><td>68.5 × share</td></tr><tr><td>Facing</td><td>share of seats facing someone at another table nearby</td><td>14.1 × share</td></tr></tbody></table></div>
+  <h3 class="sub">Behaviour</h3>
+  <div class="tablewrap"><table><thead><tr><th>Indicator</th><th>What is measured</th><th>Weight</th></tr></thead><tbody><tr><td>Conversation</td><td>conversation time as a share of seated time</td><td>15%</td></tr><tr><td>Short exchanges</td><td>brief contacts per party served, including with the barista</td><td>15%</td></tr><tr><td>Calm</td><td>seated time without a stranger too close or staring</td><td>15%</td></tr><tr><td>Attention</td><td>seated time not lost to headphones or screens</td><td>15%</td></tr><tr><td>Mixing</td><td>share of conversation that is between strangers</td><td>10%</td></tr><tr><td>Regulars</td><td>share of customers who came back</td><td>10%</td></tr><tr><td>Formations</td><td>how sociable the furniture groups people sat in are</td><td>10%</td></tr><tr><td>Mutual attention</td><td>strangers looking at each other, or being seen</td><td>10%</td></tr><tr><td>Turned away</td><td>parties that left without a seat</td><td>penalty, up to −50</td></tr></tbody></table></div>
+
+  <h2 class="group">Airspaceness · 0 to 100 <span class="pill">no AI</span></h2>
+  <p class="prose">How much the café looks like every other café. 100 is the generic AirSpace café. It starts from 100, and each way the room departs from the generic takes points away.</p>
+  <div class="how"><b>Formula</b>100 − (9.6 + points for the four departures below), with the departure kept between 0 and 100.</div>
+  <div class="tablewrap"><table><thead><tr><th>Departure</th><th>What is measured</th><th>Points taken away</th></tr></thead><tbody><tr><td>Architecture</td><td>share of the floor raised into platforms, decks and stages</td><td>45.9 × share</td></tr><tr><td>Zoning</td><td>share of the floor that is platform or partition wall</td><td>72.6 × share</td></tr><tr><td>Novelty</td><td>how unexpected the seats are in a café</td><td>34.8 × novelty (0 to 1)</td></tr><tr><td>Unusual furniture</td><td>how rare the pieces are in surveyed New York cafés</td><td>5.1 × rarity (0 to 1)</td></tr></tbody></table></div>
+
+  <h2 class="group">Money <span class="pill">no AI</span></h2>
+  <p class="prose">Plain bookkeeping. The café starts with $6,000, and the game ends if the balance falls below zero.</p>
+  <div class="tablewrap"><table><thead><tr><th>Item</th><th>Rule</th></tr></thead><tbody><tr><td>Income</td><td>$5 for each drink sold</td></tr><tr><td>Costs</td><td>$1.20 for each drink, plus $200 rent a day</td></tr><tr><td>Visitors</td><td>about 40 parties a day; more when social health is above 46, fewer when below</td></tr><tr><td>Draw of the look</td><td>up to 20% more visitors when airspaceness is near 50: neither generic nor too strange</td></tr><tr><td>Returns</td><td>a better visit makes a customer more likely to come back</td></tr></tbody></table></div>
+
+  <h2 class="group">Each visit <span class="pill">no AI</span></h2>
+  <p class="prose">Every party has a reason for coming, such as laptop work or a first date. When they leave, the visit is judged against what that reason needs: the seat and table, noise, being watched, an outlet, light, the view and, for company, how much they talked. It is marked went well, so-so or went badly, with the two strongest reasons written in the day’s log. The mark affects who comes back.</p>
+
+  <h2 class="group" id="fit">Fitted to examples <span class="pill">no AI</span></h2>
+  <p class="prose">Nine cafés were given an airspaceness and a social health score by hand. The design points for social health and the departure points for airspaceness were then fitted to those scores with a standard statistical method (non-negative least squares). The behaviour percentages and the money and visit rules were not fitted. No language model is involved. The match is close for some rooms and loose for others.</p>
+  <div class="tablewrap"><table><thead><tr><th>Café</th><th>Airspaceness: game</th><th>Airspaceness: by hand</th><th>Social health: game</th><th>Social health: by hand</th></tr></thead><tbody><tr class="sect"><td colspan="5">Existing cafés</td></tr><tr><td>Frisson Espresso</td><td>84</td><td>97</td><td>24</td><td>15</td></tr><tr><td>Hungry Llama</td><td>82</td><td>75</td><td>50</td><td>61</td></tr><tr><td>Kaafi</td><td>87</td><td>91</td><td>45</td><td>35</td></tr><tr><td>Picky Barista</td><td>90</td><td>90</td><td>39</td><td>42</td></tr><tr><td>Ottoman</td><td>16</td><td>18</td><td>91</td><td>89</td></tr><tr class="sect"><td colspan="5">Novel combinations</td></tr><tr><td>Scroll</td><td>37</td><td>39</td><td>38</td><td>27</td></tr><tr><td>Display</td><td>38</td><td>32</td><td>38</td><td>25</td></tr><tr><td>Show</td><td>67</td><td>55</td><td>42</td><td>43</td></tr><tr><td>Junglegym</td><td>22</td><td>26</td><td>54</td><td>65</td></tr></tbody></table></div>
+
+  <h2 class="group">Where AI is used <span class="pill ai">AI</span></h2>
+  <h3 class="sub">Stories of the day and the run</h3>
+  <p class="prose">After the scores are calculated, the day’s data is sent to Claude, which writes it up as a short narrative. A second story covers the whole run. The writing changes no score.</p>
+  <h3 class="sub">Learning mode (off unless switched on)</h3>
+  <p class="prose">The game watches which features of furniture groups go with more talk or better visits. This tracking is rule-based. At closing, Claude is asked to invent one behaviour for the most telling group, such as what people at a long table start doing together.</p>
+  <div class="tablewrap"><table><thead><tr><th>Step</th><th>Done by</th></tr></thead><tbody><tr><td>Read each furniture group as a set of features</td><td>rules <span class="pill">no AI</span></td></tr><tr><td>Learn which features go with more talk or better visits</td><td>rules <span class="pill">no AI</span></td></tr><tr><td>Invent the behaviour, and how strongly it affects talk, length of stay, visit quality and who is drawn to it</td><td>Claude <span class="pill ai">AI</span></td></tr><tr><td>Keep the effects within fixed limits</td><td>rules <span class="pill">no AI</span></td></tr><tr><td>Strengthen, keep or drop the behaviour according to how visits go</td><td>rules <span class="pill">no AI</span></td></tr></tbody></table></div>
+  <p class="prose">This is the one place where AI can change the scores. An invented behaviour alters conversations and visits, so it can move social health and, through returning customers, money. Airspaceness is still calculated from the room itself.</p>
+  <div class="how"><b>When Claude is not available</b>The stories become plain automatic summaries, and learning mode picks from a small library of behaviours written in advance. This is what happens in the copy of the game on this website. Claude is reached when the game runs inside Claude, or with an API key added in developer mode.</div>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>

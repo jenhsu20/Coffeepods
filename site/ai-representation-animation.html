@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>weavy animations.gif · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="ai-use.html">AI Use</a> / <a href="ai-representation.html">Representation</a> / weavy animations.gif</div>
+  </div>
+
+  <h1 class="file">weavy animations.gif</h1>
+  <h2 class="group">Summary</h2>
+  <p class="lede">I fed Weavy AI renders and frames from my own Rhino models, reference images and written prompts, for two animations. AI generated a capsule box descending into an endless corridor, and it rendered my Rhino warehouse with a set scene in every cell and then animated a walk through it. The warehouse was built in two passes: a still render first, then the animation made from that render.</p>
+  <h2 class="group">1 · Capsule box</h2>
+  <div class="flow"><div><b>6</b>images: a style render, four Rhino frames and an ending frame</div><span>+</span><div><b>1</b>written prompt describing the scene, motion and light</div><span>→</span><div><b>1</b>animation from a Seedance video model in Weavy</div></div>
+  <h2 class="group">Workflow</h2>
+  <p class="prose">In Weavy, each image and the prompt sit in their own box. Lines connect all of them to a single video model, which uses the images as references and the prompt as direction.</p>
+  <figure class="sheet"><a href="ai-use/representation/workflow.webp" aria-label="Open full-size image"><img src="ai-use/representation/workflow.webp" width="542" height="817" alt="Weavy workflow: a prompt and six images connected to one Seedance video model"></a><figcaption><p>The Weavy workflow.</p></figcaption></figure>
+  <h2 class="group">Prompt</h2>
+  <blockquote class="quote"><p>the attached images show frames of the animation structure i would like you to make for me.</p><p>about the scene setup:</p><p>in the first frame, the green is a capsule box and should be rendered to be shiny and white in the animation, the brown is a stool, and the pink background should look like black space. below this box, you see white, which is the walls and floor of a long corridor with green capsule boxes that should be rendered to be white and shiny. the corridor does not have a ceiling. the i have attached also what i would like the aesthetic to look like. make the material of the walls and floor and box the same as the first attachment (white, shiny). make the hallway look endless.</p><p>about the animation frames:</p><p>the animation starts with the box should be floating in space above the corridor. inside of the box should be a person sitting, similar to what is shown in the last image. pause for a second on the box. then the box descends into the corridor and lands amongst the other boxes in an endless corridor. images 2 - 5 show what this could look like, but make it more smooth than what it is showing. in every frame, every box should have a scene inside, including the ones in the corridor. you can be creative with what kind of things, people, or scenes are in each box. we should be following the same box with the same scene all the way down until placement. the last image is an example of the ending point. it should end without the ceiling.</p><p>the scene lighting should be like there is a very distant but bright light coming from above (light in space, how on the moon the light from the sun lighting). the shadows should be quite dramatic.</p></blockquote>
+  <h2 class="group">Result</h2>
+  <figure class="sheet" style="max-width:420px"><img src="ai-use/representation/animation.gif" width="358" height="636" alt="Animation: a lit capsule box with a seated person floats in black space and descends into an endless corridor of boxes"><figcaption><p>The resulting animation.</p></figcaption></figure>
+  <h2 class="group">2 · Archive warehouse</h2>
+  <p class="prose">An archive warehouse where each shelf cell holds a set recreation of an Instagram post. I used Weavy twice: once to render the still image, then again to animate it.</p>
+  <div class="flow"><div><b>1</b>base Rhino render, with reference images and a prompt</div><span>→</span><div><b>1</b>rendered warehouse image</div><span>→</span><div><b>1</b>animated walk down the centre walkway</div></div>
+  <h3 class="sub">Step 1: render</h3>
+  <figure class="sheet"><a href="ai-use/representation/warehouse-base.webp" aria-label="Open full-size image"><img src="ai-use/representation/warehouse-base.webp" width="922" height="672" alt="White wireframe Rhino render of a warehouse of shelf cells with yellow walkways" loading="lazy"></a><figcaption><p>The base Rhino render. Yellow marks the walkways.</p></figcaption></figure>
+  <figure class="sheet"><a href="ai-use/representation/warehouse-render-workflow.webp" aria-label="Open full-size image"><img src="ai-use/representation/warehouse-render-workflow.webp" width="547" height="662" alt="Weavy workflow: a prompt, the base render and reference images connected to an image model" loading="lazy"></a><figcaption><p>The render workflow: a prompt and eight images connected to one image model.</p></figcaption></figure>
+  <blockquote class="quote"><p>this is a base rhino render of an archive warehouse in which each cell holds a set recreation of a person's instagram post, and the yellow is the walkways. keeping the base structure the same, can you add a shiny, clean metallic texture to every surface, including the walkways (keep the walkways silver metal).</p><p>can you also render out scenes in the cells? the scenes should be manifested as physical objects, like a set design scene. attached in image 2 is an example of what i mean by set design scene. don't actually include this in the render -- it is just an aesthetic suggestion. Examples of what kinds of content can be included in the cells (such as engagements, sports scenes, fashion content, etc) is included in images 3-5. Some of the cells should include references to meme culture. examples of memes are included in image 7 and 8. do not actually include these images themselves, but rather modeled set versions of them. each scene should take up only one cell. all cells should be filled. there should be no repeat scenes, and should all be varied..</p></blockquote>
+  <figure class="sheet"><a href="ai-use/representation/warehouse-render.webp" aria-label="Open full-size image"><img src="ai-use/representation/warehouse-render.webp" width="337" height="252" alt="Rendered warehouse with a different set scene in every shelf cell" loading="lazy"></a><figcaption><p>The rendered warehouse, saved as instagram.png.</p></figcaption></figure>
+  <h3 class="sub">Step 2: animate</h3>
+  <figure class="sheet"><a href="ai-use/representation/warehouse-animation-workflow.webp" aria-label="Open full-size image"><img src="ai-use/representation/warehouse-animation-workflow.webp" width="1021" height="775" alt="Weavy workflow: a prompt and instagram.png connected to Seedance 2.5 Reference" loading="lazy"></a><figcaption><p>The animation workflow: a prompt and the render connected to Seedance 2.5 Reference.</p></figcaption></figure>
+  <blockquote class="quote"><p>this is a warehouse full of social media posts manifested in each warehouse shelf cell. there are walkways in between the shelves. can you help me animate walking straight down the walkway directly in the center of the frame. the shelf scenes should be animated.</p></blockquote>
+  <h3 class="sub">Result</h3>
+  <figure class="sheet"><video src="ai-use/representation/warehouse.mp4" controls autoplay muted loop playsinline style="display:block;width:100%;height:auto"></video><figcaption><p>The resulting animation.</p></figcaption></figure>
+  <a class="btn" href="ai-representation.html">← Representation</a>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>build graph only.py · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="ai-use.html">AI Use</a> / <a href="ai-semantic-graphs.html">Semantic graphs</a> / build graph only.py</div>
+  </div>
+
+  <h1 class="file">build graph only.py</h1>
+  <p class="lede">The script that makes the version of the customers graph shown on this site.</p>
+  <p class="pills"></p>
+<h2 class="group">What it does</h2>
+<div class="how"><b>Keeps only the graph</b>Removes the page header, the map, the visit chart and the history view.</div><div class="how"><b>Fills the window</b>Details float over the graph when something is clicked.</div><h2 class="group">The file</h2>
+<details><summary>Show build_graph_only.py</summary><pre><code>&quot;&quot;&quot;customers_full.html -&gt; customers.html: only the interactive graph, filling the window.
+Details float over the graph when something is clicked (close with x or Esc).&quot;&quot;&quot;
+h=open(&#x27;customers_full.html&#x27;,encoding=&#x27;utf-8&#x27;).read()
+def rep(old,new):
+    global h
+    assert h.count(old)==1,(&#x27;count&#x27;,h.count(old),old[:80])
+    h=h.replace(old,new)
+def cut(a,b):
+    global h
+    i=h.index(a); j=h.index(b,i)+len(b); h=h[:i]+h[j:]
+
+cut(&#x27;  &lt;header&gt;&#x27;,&#x27;&lt;/header&gt;\n&#x27;)
+cut(&#x27;    &lt;div class=&quot;stage&quot; id=&quot;sim-stage&quot;&gt;&lt;/div&gt;&#x27;,&#x27;&lt;div class=&quot;hint&quot;&gt;Drag to orbit&#x27;)          # visit stage + start of map stage
+# remove the rest of the map stage (from where the cut stopped to the end of the stage)
+cut(&#x27;, scroll to zoom, right-drag to pan.&#x27;,&#x27;&lt;/div&gt;\n    &lt;/div&gt;\n&#x27;)
+cut(&#x27;  &lt;main id=&quot;view-history&quot;&#x27;,&#x27;&lt;/main&gt;\n&#x27;)
+rep(&#x27;&lt;div class=&quot;stats&quot; id=&quot;stats&quot;&gt;&lt;/div&gt;&#x27;,&#x27;&lt;div class=&quot;stats&quot; id=&quot;stats&quot; hidden&gt;&lt;/div&gt;&#x27;)
+rep(&#x27;&lt;footer id=&quot;foot&quot;&gt;&lt;/footer&gt;&#x27;,&#x27;&lt;footer id=&quot;foot&quot; hidden&gt;&lt;/footer&gt;&#x27;)
+rep(&#x27;&lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js&quot;&gt;&lt;/script&gt;\n&lt;script src=&quot;https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js&quot;&gt;&lt;/script&gt;\n&#x27;,&#x27;&#x27;)
+i=h.index(&#x27;&lt;script&gt;\n(function(){\nlet inited=false&#x27;); j=h.index(&#x27;&lt;/script&gt;&#x27;,i)+len(&#x27;&lt;/script&gt;&#x27;); h=h[:i]+h[j:]   # map script
+rep(&quot;function route(){const v=location.hash===&#x27;#history&#x27;?&#x27;history&#x27;:&#x27;network&#x27;;&quot;,&quot;function route(){requestAnimationFrame(fit);}\nlet _fh=0;new ResizeObserver(()=&gt;{const h=svg.node().clientHeight;if(h&amp;&amp;Math.abs(h-_fh)&gt;2){_fh=h;fit();}}).observe(svg.node());\nfunction routeOld(){const v=location.hash===&#x27;#history&#x27;?&#x27;history&#x27;:&#x27;network&#x27;;&quot;)
+rep(&quot;window.addEventListener(&#x27;resize&#x27;,()=&gt;{if(location.hash===&#x27;#history&#x27;)renderHistory();});&quot;,&quot;&quot;)
+rep(&quot;function renderPanel(){\n  const key=state.sel;&quot;,&quot;function renderPanel(){\n  const key=state.sel;\n  panel.hidden=!key;&quot;)
+rep(&quot;function bindPanel(){&quot;,&quot;function bindPanel(){\n  panel.insertAdjacentHTML(&#x27;afterbegin&#x27;,&#x27;&lt;button class=\&quot;pclose\&quot; aria-label=\&quot;Close details\&quot;&gt;×&lt;/button&gt;&#x27;);panel.querySelector(&#x27;.pclose&#x27;).onclick=()=&gt;select(null);&quot;)
+rep(&quot;const panel=document.getElementById(&#x27;panel&#x27;);&quot;,&quot;const panel=document.getElementById(&#x27;panel&#x27;);\ndocument.addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.key===&#x27;Escape&#x27;&amp;&amp;state.sel)select(null);});&quot;)
+CSS=&quot;&quot;&quot;
+/* graph-only page */
+body{padding:0!important}
+.wrap{max-width:none;padding:0;gap:0;height:100vh;height:100dvh}
+.net{display:block;position:relative;height:100%}
+.netcol{height:100%}
+.netcol&gt;.stage{height:100%;border:0;border-radius:0}
+#graph{flex:1;height:auto!important;min-height:0}
+.panel{position:absolute;top:96px;right:16px;bottom:56px;width:340px;overflow:auto;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.14)}
+.pclose{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--soft);font:600 16px/1 var(--body);cursor:pointer}
+@media (max-width:700px){.panel{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:55%}}
+&quot;&quot;&quot;
+rep(&#x27;\n.err{&#x27;,CSS+&#x27;\n.err{&#x27;)
+for bad in [&#x27;map-stage&#x27;,&#x27;view-history&quot;&#x27;,&#x27;three.min&#x27;,&#x27;sim-stage&quot;&gt;&lt;/div&gt;&#x27;,&#x27;map-wrap&#x27;]:
+    assert bad not in h,bad
+open(&#x27;customers.html&#x27;,&#x27;w&#x27;,encoding=&#x27;utf-8&#x27;).write(h)
+print(len(h),&#x27;bytes&#x27;)
+</code></pre></details>
+  <a class="btn" href="ai-semantic-graphs.html">← All sources</a>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>

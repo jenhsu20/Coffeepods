@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>tSNE graphs · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="ai-use.html">AI Use</a> / tSNE graphs</div>
+  </div>
+
+  <h1>tSNE <em>graphs</em></h1>
+  <h2 class="group">Summary</h2>
+  <p class="lede">For the t-SNE graphs, I fed in 75 photographs of coffee shops, one per shop. AI cut the furniture out of each photograph, turned it into numbers and flattened those numbers into graphs where cafés with similar-looking furniture sit near each other. It was iterative: a first pass with 33 coffee shops was expanded to 75, followed by requests for thumbnail images and a matching colour key.</p>
+  <div class="flow four"><div><b>75</b>photographs of coffee shops</div><span>→</span><div><b>193</b>seating and table crops, boxed by AI or taken from a register</div><span>→</span><div><b>512</b>numbers per café from an image model</div><span>→</span><div><b>2</b>dimensions: the t-SNE graph</div></div>
+  <h2 class="group">Step by step</h2>
+  <div class="sources">
+    <a class="source" href="ai-tsne-prompts.html">
+      <span class="kind">Request</span><span class="name">chat prompt</span><span class="pill p-computed">request</span><span class="gave">The requests that produced the graphs.</span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-tsne-photos.html">
+      <span class="kind">Input</span><span class="name">cafe photos.png</span><span class="pill p-measured">input</span><span class="gave">75 photographs, one per coffee shop.</span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-tsne-boxes.html">
+      <span class="kind">AI step</span><span class="name">furniture boxes.csv</span><span class="pill p-interpreted">ai step</span><span class="gave">Rectangles around each chair, stool, table and bench.</span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-tsne-crops.html">
+      <span class="kind">AI step</span><span class="name">furniture crops.png</span><span class="pill p-interpreted">ai step</span><span class="gave">193 seating and table cut-outs.</span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-tsne-signatures.html">
+      <span class="kind">AI step</span><span class="name">image signatures.py</span><span class="pill p-interpreted">ai step</span><span class="gave">Turns the crops into one set of numbers per café.</span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-tsne-layout.html">
+      <span class="kind">Algorithm</span><span class="name">tsne75.py</span><span class="pill p-computed">algorithm</span><span class="gave">Flattens the signatures into a two-dimensional map.</span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-tsne-coords.html">
+      <span class="kind">Output</span><span class="name">tsne75 coords.csv</span><span class="pill p-transcribed">output</span><span class="gave">Where each café sits, and the most typical ones.</span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-tsne-graphs.html">
+      <span class="kind">Output</span><span class="name">tsne graphs.png</span><span class="pill p-transcribed">output</span><span class="gave">Six views of the same layout.</span><span class="go">Open →</span>
+    </a>
+  </div>
+  <p class="prose">The boxes are estimates and have not all been checked by hand. Nearby cafés suggest a similarity worth looking at; they do not prove a furniture family.</p>
+  <a class="btn" href="tsne.html">Open the research graphs →</a>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>customers.js · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="ai-use.html">AI Use</a> / <a href="ai-semantic-graphs.html">Semantic graphs</a> / customers.js</div>
+  </div>
+
+  <h1 class="file">customers.js</h1>
+  <p class="lede">The small agent model behind the customers graph.</p>
+  <p class="pills"></p>
+<h2 class="group">What it does</h2>
+<div class="how"><b>Simulates a visit</b>Runs one customer minute by minute in a chosen seat, table and light. Needs drain, drinks and food refill them, and the visit ends when they finish, linger or leave early.</div><div class="how"><b>Fills the side panel</b>Writes what appears when a customer, a need or a piece is clicked in the graph.</div><div class="how"><b>Checks the surveyed cafés</b>Runs a customer in each mapped café’s main seat type and compares stay and mood.</div><h2 class="group">The file</h2>
+<details><summary>Show customers.js</summary><pre><code>// Customer layer: a small agent model of one visit, driven by the furniture picked in the graph or on the map.
+(function(){
+const CM=JSON.parse(document.getElementById(&#x27;cust-data&#x27;).textContent);
+const GD=JSON.parse(document.getElementById(&#x27;graph-data&#x27;).textContent);
+const MD=JSON.parse(document.getElementById(&#x27;map-data&#x27;).textContent);
+const PI=new Map(GD.pieces.map(p=&gt;[p.id,p])), AI=new Map(GD.activities.map(a=&gt;[a.id,a]));
+const NK=[&#x27;comfort&#x27;,&#x27;focus&#x27;,&#x27;hunger&#x27;,&#x27;energy&#x27;,&#x27;bladder&#x27;,&#x27;social&#x27;,&#x27;privacy&#x27;];
+const NC={comfort:&#x27;var(--g1)&#x27;,focus:&#x27;var(--g5)&#x27;,hunger:&#x27;var(--g2)&#x27;,energy:&#x27;var(--g6)&#x27;,bladder:&#x27;var(--g7)&#x27;,social:&#x27;var(--g3)&#x27;,privacy:&#x27;var(--g4)&#x27;,mood:&#x27;var(--ink)&#x27;};
+const NEED=Object.fromEntries(CM.needs.map(n=&gt;[n.key,n]));
+const NBL={&#x27;east village&#x27;:&#x27;East Village&#x27;,&#x27;fidi&#x27;:&#x27;FiDi&#x27;,&#x27;harlem&#x27;:&#x27;Harlem&#x27;,&#x27;hells kitchen&#x27;:&quot;Hell&#x27;s Kitchen&quot;,&#x27;upper east&#x27;:&#x27;Upper East&#x27;,&#x27;west village&#x27;:&#x27;West Village&#x27;};
+const esc=s=&gt;String(s==null?&#x27;&#x27;:s).replace(/[&amp;&lt;&gt;&quot;]/g,c=&gt;({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;}[c]));
+const st={pid:&#x27;C1&#x27;,seat:null,table:null,light:null,hi:null};
+const persona=id=&gt;CM.personas.find(p=&gt;p.id===(id||st.pid));
+const scene=p=&gt;({seat:st.seat||p.scene.seat,table:st.table||p.scene.table,light:st.light||p.scene.light});
+const pname=(id,kind)=&gt;{const d=CM[kind][id];return d&amp;&amp;d.name?d.name:(PI.get(id)||{}).name||id;};
+// how well seat height matches table height (0 = matched, negative = mismatched)
+const FIT={perch:{bar:0,sit:-1,lounge:-2,none:-1},sit:{bar:-1.5,sit:0,lounge:-1.5,none:-1},lounge:{bar:-2,sit:-1,lounge:0,none:-.5},
+  low:{bar:-2,sit:-1.5,lounge:0,none:-.5},stand:{bar:0,sit:-1,lounge:-2,none:-.5}};
+const clamp=v=&gt;Math.max(0,Math.min(100,v));
+
+function simulate(p,sc){
+  const s=CM.seats[sc.seat],t=CM.tables[sc.table],l=CM.lights[sc.light],fit=FIT[s.lvl][t.lvl];
+  const K={C:s.c+.3*l.c+.5*fit, F:s.f+t.f+l.f+fit, S:s.s+t.s+.5*l.s, P:s.p+t.p+l.p, E:t.eat+fit, fit};
+  const social=p.w.social&gt;=.15;
+  const n={comfort:85,focus:75,hunger:p.start.hunger,energy:p.start.energy,bladder:75,social:social?50:50+4*K.S,privacy:clamp(50+13*K.P)};
+  const ser=[],ev=[];let drinks=[],food=0,trips=0,away=0,end=null,why=&#x27;&#x27;,mood=0;
+  const buy=tt=&gt;{drinks.push(tt);n.energy=clamp(n.energy+38);ev.push({t:tt,k:&#x27;drink&#x27;});};
+  const moodOf=()=&gt;NK.reduce((a,k)=&gt;a+p.w[k]*n[k],0);
+  buy(0);
+  if(p.eats&amp;&amp;n.hunger&lt;60){n.hunger=clamp(n.hunger+50);food++;ev.push({t:0,k:&#x27;food&#x27;});if(K.E&lt;0)n.comfort=clamp(n.comfort+7*K.E);}
+  for(let tt=0;tt&lt;=300;tt++){
+    if(away&gt;0){away--;n.comfort=clamp(n.comfort+.6);}
+    else{
+      n.comfort-=Math.max(.05,.5*(1-.3*K.C));
+      if(p.w.focus&gt;0) n.focus-=Math.max(.02,.16*(1-.22*K.F))+(n.energy&lt;40?.15:0)+(n.comfort&lt;40?.12:0);
+      n.energy-=.4; n.hunger-=.2;
+      n.bladder-=.18+.35*drinks.filter(d=&gt;tt-d&lt;45).length;
+      if(social) n.social+=.1*K.S-.03-(n.comfort&lt;35?.06:0);
+      NK.forEach(k=&gt;n[k]=clamp(n[k]));
+      if(n.energy&lt;35&amp;&amp;p.refill&amp;&amp;tt&lt;p.dwell-15) buy(tt);
+      if(n.hunger&lt;40&amp;&amp;p.eats){n.hunger=clamp(n.hunger+50);food++;ev.push({t:tt,k:&#x27;food&#x27;});if(K.E&lt;0)n.comfort=clamp(n.comfort+7*K.E);}
+      if(n.bladder&lt;20){trips++;n.bladder=100;if(p.w.focus&gt;0)n.focus=clamp(n.focus-22);away=4;ev.push({t:tt,k:&#x27;wc&#x27;});}
+    }
+    mood=moodOf(); ser.push(Object.assign({t:tt,mood},n));
+    if(tt&gt;=p.dwell){ if(p.dwell&gt;=20&amp;&amp;mood&gt;=60&amp;&amp;tt&lt;p.dwell*1.5) continue; end=tt; why=tt&gt;p.dwell?&#x27;lingered: still in a good mood&#x27;:&#x27;finished what they came for&#x27;; break; }
+    if(tt&gt;=5&amp;&amp;mood&lt;30){end=tt;const k=NK.slice().sort((a,b)=&gt;p.w[b]*(100-n[b])-p.w[a]*(100-n[a]))[0];why=&#x27;left early: &#x27;+NEED[k].name.toLowerCase()+&#x27; ran out&#x27;;break;}
+    if(n.comfort&lt;10&amp;&amp;tt&gt;=3){end=tt;why=&#x27;left early: too uncomfortable to stay&#x27;;break;}
+  }
+  if(end==null){end=300;why=&#x27;still there after five hours&#x27;;}
+  return {ser,ev,end,why,early:/early/.test(why),mood,drinks:drinks.length,food,trips,spend:drinks.length*CM.prices.drink+food*CM.prices.food,K};
+}
+
+// ---------- the stage ----------
+const host=document.getElementById(&#x27;sim-stage&#x27;);
+const STAGE=!!host;
+if(STAGE)host.innerHTML=`&lt;div class=&quot;map-controls&quot;&gt;
+  &lt;div class=&quot;cgroup&quot;&gt;&lt;span&gt;A visit, minute by minute. Pick a customer, then a seat, table and light here or in the graph&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;mapchips&quot; id=&quot;sim-who&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;simpick&quot; id=&quot;sim-pick&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;simbody&quot;&gt;&lt;svg id=&quot;sim-chart&quot; role=&quot;img&quot; aria-label=&quot;Customer needs over the visit&quot;&gt;&lt;/svg&gt;&lt;div class=&quot;simsum&quot; id=&quot;sim-sum&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;maplegend&quot; id=&quot;sim-legend&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;hint&quot;&gt;Each line is a need from 0 (empty) to 100 (fully met); the thick line is mood, the weighted mean of what this customer cares about. Marks along the top: &lt;b&gt;●&lt;/b&gt; drink, &lt;b&gt;■&lt;/b&gt; food, &lt;b&gt;▲&lt;/b&gt; restroom. Scores are draft design judgements, not measurements; edit customers_model.py to change them.&lt;/div&gt;`;
+const who=STAGE&amp;&amp;document.getElementById(&#x27;sim-who&#x27;),pick=document.getElementById(&#x27;sim-pick&#x27;),sum=document.getElementById(&#x27;sim-sum&#x27;),leg=document.getElementById(&#x27;sim-legend&#x27;);
+const go=key=&gt;{if(window.__graphSelect)window.__graphSelect(key);};
+function opts(kind,cat,extra){const sc=scene(persona());const cur=sc[{seats:&#x27;seat&#x27;,tables:&#x27;table&#x27;,lights:&#x27;light&#x27;}[kind]];
+  return Object.keys(CM[kind]).sort((a,b)=&gt;a===extra?-1:b===extra?1:0).map(id=&gt;`&lt;option value=&quot;${id}&quot;${id===cur?&#x27; selected&#x27;:&#x27;&#x27;}&gt;${esc(pname(id,kind))}${PI.get(id)&amp;&amp;PI.get(id).nycCafes?&#x27; (&#x27;+PI.get(id).nycCafes+&#x27; cafés)&#x27;:&#x27;&#x27;}&lt;/option&gt;`).join(&#x27;&#x27;);}
+function controls(){
+  who.innerHTML=CM.personas.map(p=&gt;`&lt;button class=&quot;chip&quot; data-c=&quot;${p.id}&quot; aria-pressed=&quot;${p.id===st.pid}&quot;&gt;${esc(p.name)}&lt;/button&gt;`).join(&#x27;&#x27;);
+  who.querySelectorAll(&#x27;button&#x27;).forEach(b=&gt;b.onclick=()=&gt;go(&#x27;c&#x27;+b.dataset.c));
+  const custom=st.seat||st.table||st.light;
+  pick.innerHTML=`&lt;label&gt;Seat &lt;select id=&quot;sp-seat&quot;&gt;${opts(&#x27;seats&#x27;,&#x27;Seating&#x27;,&#x27;stand&#x27;)}&lt;/select&gt;&lt;/label&gt;&lt;label&gt;Table &lt;select id=&quot;sp-table&quot;&gt;${opts(&#x27;tables&#x27;,&#x27;Table&#x27;,&#x27;none&#x27;)}&lt;/select&gt;&lt;/label&gt;&lt;label&gt;Light &lt;select id=&quot;sp-light&quot;&gt;${opts(&#x27;lights&#x27;,&#x27;Lighting&#x27;)}&lt;/select&gt;&lt;/label&gt;`+
+    (custom?&#x27;&lt;button class=&quot;chip&quot; id=&quot;sp-reset&quot;&gt;Back to their usual setting&lt;/button&gt;&#x27;:&#x27;&#x27;);
+  [[&#x27;seat&#x27;,&#x27;sp-seat&#x27;],[&#x27;table&#x27;,&#x27;sp-table&#x27;],[&#x27;light&#x27;,&#x27;sp-light&#x27;]].forEach(([k,id])=&gt;{document.getElementById(id).onchange=e=&gt;{const v=e.target.value;
+    if(PI.has(v)) go(&#x27;p&#x27;+v); else {st[k]=v;render();if(window.__renderPanel)window.__renderPanel();}};});
+  const r=document.getElementById(&#x27;sp-reset&#x27;); if(r) r.onclick=()=&gt;{st.seat=st.table=st.light=null;render();if(window.__renderPanel)window.__renderPanel();};
+}
+function chart(R,p){
+  const svg=d3.select(&#x27;#sim-chart&#x27;),W=svg.node().clientWidth||600,H=230,m={l:34,r:12,t:22,b:26};
+  svg.attr(&#x27;viewBox&#x27;,`0 0 ${W} ${H}`).selectAll(&#x27;*&#x27;).remove();
+  const xmax=Math.max(p.dwell*1.15,R.end+5),x=d3.scaleLinear().domain([0,xmax]).range([m.l,W-m.r]),y=d3.scaleLinear().domain([0,100]).range([H-m.b,m.t]);
+  const ax=svg.append(&#x27;g&#x27;).attr(&#x27;class&#x27;,&#x27;simaxis&#x27;);
+  y.ticks(4).forEach(v=&gt;{ax.append(&#x27;line&#x27;).attr(&#x27;x1&#x27;,m.l).attr(&#x27;x2&#x27;,W-m.r).attr(&#x27;y1&#x27;,y(v)).attr(&#x27;y2&#x27;,y(v));ax.append(&#x27;text&#x27;).attr(&#x27;x&#x27;,m.l-6).attr(&#x27;y&#x27;,y(v)+4).attr(&#x27;text-anchor&#x27;,&#x27;end&#x27;).text(v);});
+  x.ticks(6).forEach(v=&gt;ax.append(&#x27;text&#x27;).attr(&#x27;x&#x27;,x(v)).attr(&#x27;y&#x27;,H-8).attr(&#x27;text-anchor&#x27;,&#x27;middle&#x27;).text(v+&#x27; min&#x27;));
+  svg.append(&#x27;line&#x27;).attr(&#x27;class&#x27;,&#x27;simplan&#x27;).attr(&#x27;x1&#x27;,x(p.dwell)).attr(&#x27;x2&#x27;,x(p.dwell)).attr(&#x27;y1&#x27;,m.t).attr(&#x27;y2&#x27;,H-m.b);
+  svg.append(&#x27;text&#x27;).attr(&#x27;class&#x27;,&#x27;simnote&#x27;).attr(&#x27;x&#x27;,x(p.dwell)+4).attr(&#x27;y&#x27;,H-m.b-6).text(&#x27;planned stay&#x27;);
+  svg.append(&#x27;rect&#x27;).attr(&#x27;class&#x27;,&#x27;simafter&#x27;).attr(&#x27;x&#x27;,x(R.end)).attr(&#x27;y&#x27;,m.t).attr(&#x27;width&#x27;,Math.max(0,W-m.r-x(R.end))).attr(&#x27;height&#x27;,H-m.b-m.t);
+  const keys=NK.filter(k=&gt;p.w[k]&gt;0).concat(&#x27;mood&#x27;);
+  keys.forEach(k=&gt;{svg.append(&#x27;path&#x27;).attr(&#x27;class&#x27;,&#x27;simline&#x27;+(k===&#x27;mood&#x27;?&#x27; mood&#x27;:&#x27;&#x27;)+(st.hi&amp;&amp;st.hi!==k&amp;&amp;k!==&#x27;mood&#x27;?&#x27; faded&#x27;:&#x27;&#x27;))
+    .attr(&#x27;stroke&#x27;,NC[k]).attr(&#x27;d&#x27;,d3.line().x(d=&gt;x(d.t)).y(d=&gt;y(d[k]))(R.ser));});
+  R.ev.forEach(e=&gt;{const g=svg.append(&#x27;g&#x27;).attr(&#x27;transform&#x27;,`translate(${x(e.t)},${m.t-10})`);
+    if(e.k===&#x27;drink&#x27;)g.append(&#x27;circle&#x27;).attr(&#x27;r&#x27;,4).attr(&#x27;fill&#x27;,&#x27;var(--g8)&#x27;);else if(e.k===&#x27;food&#x27;)g.append(&#x27;rect&#x27;).attr(&#x27;x&#x27;,-4).attr(&#x27;y&#x27;,-4).attr(&#x27;width&#x27;,8).attr(&#x27;height&#x27;,8).attr(&#x27;fill&#x27;,&#x27;var(--g2)&#x27;);
+    else g.append(&#x27;path&#x27;).attr(&#x27;d&#x27;,&#x27;M0,-5 L5,4 L-5,4 Z&#x27;).attr(&#x27;fill&#x27;,&#x27;var(--g7)&#x27;);
+    g.append(&#x27;title&#x27;).text({drink:&#x27;Buys a drink&#x27;,food:&#x27;Buys food&#x27;,wc:&#x27;Restroom trip (4 min away from the seat)&#x27;}[e.k]+&#x27; at &#x27;+e.t+&#x27; min&#x27;);});
+  leg.innerHTML=keys.map(k=&gt;`&lt;button class=&quot;simkey${st.hi===k?&#x27; on&#x27;:&#x27;&#x27;}&quot; data-k=&quot;${k}&quot;&gt;&lt;i style=&quot;background:${NC[k]}${k===&#x27;mood&#x27;?&#x27;;height:4px&#x27;:&#x27;&#x27;}&quot;&gt;&lt;/i&gt;${NEED[k].name}${k!==&#x27;mood&#x27;?&#x27; &lt;span class=&quot;num&quot;&gt;&#x27;+Math.round(p.w[k]*100)+&#x27;%&lt;/span&gt;&#x27;:&#x27;&#x27;}&lt;/button&gt;`).join(&#x27;&#x27;)+&#x27;&lt;span class=&quot;none&quot;&gt;% = how much this customer cares&lt;/span&gt;&#x27;;
+  leg.querySelectorAll(&#x27;button&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const k=b.dataset.k;const nd=NEED[k];go(&#x27;n&#x27;+nd.id);});
+}
+function sceneLine(sc){return `${esc(pname(sc.seat,&#x27;seats&#x27;))} · ${esc(pname(sc.table,&#x27;tables&#x27;))} · ${esc(pname(sc.light,&#x27;lights&#x27;))}`;}
+function render(){
+  if(!STAGE)return;
+  const p=persona(),sc=scene(p),R=simulate(p,sc);controls();chart(R,p);
+  const fitw=R.K.fit&lt;0?`&lt;p class=&quot;warn&quot;&gt;Seat and table heights don&#x27;t match, so eating and working are both harder.&lt;/p&gt;`:&#x27;&#x27;;
+  sum.innerHTML=`&lt;div class=&quot;kicker&quot;&gt;${esc(p.name)} · ${sceneLine(sc)}&lt;/div&gt;
+   &lt;div class=&quot;simstats&quot;&gt;&lt;div&gt;&lt;b class=&quot;num&quot;&gt;${R.end}&lt;/b&gt; min&lt;small&gt;stayed (planned ${p.dwell})&lt;/small&gt;&lt;/div&gt;&lt;div&gt;&lt;b class=&quot;num&quot;&gt;$${R.spend.toFixed(2)}&lt;/b&gt;&lt;small&gt;${R.drinks} drink${R.drinks&gt;1?&#x27;s&#x27;:&#x27;&#x27;}${R.food?&#x27;, &#x27;+R.food+&#x27; food&#x27;:&#x27;&#x27;}&lt;/small&gt;&lt;/div&gt;&lt;div&gt;&lt;b class=&quot;num&quot;&gt;${R.trips}&lt;/b&gt;&lt;small&gt;restroom trip${R.trips===1?&#x27;&#x27;:&#x27;s&#x27;}&lt;/small&gt;&lt;/div&gt;&lt;div&gt;&lt;b class=&quot;num&quot;&gt;${Math.round(R.mood)}&lt;/b&gt;&lt;small&gt;mood when leaving&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+   &lt;p class=&quot;${R.early?&#x27;why early&#x27;:&#x27;why&#x27;}&quot;&gt;${esc(R.why[0].toUpperCase()+R.why.slice(1))}.&lt;/p&gt;${fitw}`;
+}
+window.addEventListener(&#x27;resize&#x27;,()=&gt;render());
+
+// ---------- the whole sample: each mapped café&#x27;s primary seat, in the current table and light ----------
+const seatOfType=ty=&gt;{const p=GD.pieces.find(q=&gt;q.nycType===ty);return p?p.id:null;};
+function acrossCafes(p){
+  const sc=scene(p),rows=[];
+  MD.cafes.forEach(c=&gt;{const s=seatOfType(c.type);if(!s)return;const R=simulate(p,Object.assign({},sc,{seat:s}));rows.push({c,R});});
+  return rows;
+}
+function cafeBlock(p){
+  const rows=acrossCafes(p);if(!rows.length)return &#x27;&#x27;;
+  const nbs=Object.keys(NBL).map(k=&gt;{const r=rows.filter(o=&gt;o.c.nb===k);return {k,n:r.length,mood:d3.mean(r,o=&gt;o.R.mood),stay:d3.mean(r,o=&gt;o.R.end),early:r.filter(o=&gt;o.R.early).length,spend:d3.mean(r,o=&gt;o.R.spend)};});
+  const mx=d3.max(nbs,o=&gt;o.stay)||1;
+  const byType=d3.rollups(rows,v=&gt;({n:v.length,stay:v[0].R.end,mood:Math.round(v[0].R.mood),early:v[0].R.early}),o=&gt;o.c.type).sort((a,b)=&gt;b[1].stay-a[1].stay||b[1].mood-a[1].mood);
+  return `&lt;div class=&quot;rel&quot;&gt;&lt;h3&gt;If they walked into each café &lt;span class=&quot;num&quot;&gt;${rows.length}&lt;/span&gt;&lt;/h3&gt;&lt;p class=&quot;none&quot;&gt;Average stay and mood on leaving, by neighbourhood, then by primary seat.&lt;/p&gt;
+   &lt;p class=&quot;none&quot;&gt;Uses each café&#x27;s primary seat (from the survey) with the table and light above. ${MD.cafes.length-rows.length} cafés labelled &quot;other&quot; are left out.&lt;/p&gt;
+   ${nbs.map(o=&gt;`&lt;div class=&quot;nbrow&quot;&gt;&lt;span&gt;${NBL[o.k]}&lt;/span&gt;&lt;div class=&quot;bar&quot;&gt;&lt;i style=&quot;width:${o.stay/mx*100}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;span class=&quot;num&quot;&gt;${Math.round(o.stay)} min · mood ${Math.round(o.mood)}&lt;/span&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}
+   &lt;p class=&quot;none&quot;&gt;Leaves early in ${rows.filter(o=&gt;o.R.early).length} of ${rows.length} cafés. Average spend $${d3.mean(rows,o=&gt;o.R.spend).toFixed(2)}.&lt;/p&gt;
+   &lt;ul&gt;${byType.map(([ty,o])=&gt;{const s=seatOfType(ty);return `&lt;li&gt;&lt;button data-key=&quot;p${s}&quot;&gt;&lt;img src=&quot;${PI.get(s).img}&quot; alt=&quot;&quot;&gt;${esc(ty)} &lt;span class=&quot;num&quot;&gt;${o.stay} min · ${o.mood}${o.early?&#x27; · early&#x27;:&#x27;&#x27;}&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;`;}).join(&#x27;&#x27;)}&lt;/ul&gt;&lt;/div&gt;`;
+}
+
+// ---------- side-panel content for customers, needs and pieces ----------
+const div=v=&gt;`&lt;div class=&quot;dv&quot;&gt;&lt;i style=&quot;left:${v&lt;0?50+v*25:50}%;width:${Math.abs(v)*25}%;background:${v&lt;0?&#x27;var(--accent)&#x27;:&#x27;var(--ok)&#x27;}&quot;&gt;&lt;/i&gt;&lt;/div&gt;`;
+function personaPanel(p){
+  const sc=scene(p),R=simulate(p,sc);
+  return `&lt;div class=&quot;kicker&quot;&gt;Customer&lt;/div&gt;&lt;h2&gt;${esc(p.name)}&lt;/h2&gt;&lt;p&gt;${esc(p.desc)}&lt;/p&gt;
+   &lt;dl class=&quot;facts&quot;&gt;&lt;dt&gt;Planned stay&lt;/dt&gt;&lt;dd class=&quot;num&quot;&gt;${p.dwell} min&lt;/dd&gt;&lt;dt&gt;Buys food&lt;/dt&gt;&lt;dd&gt;${p.eats?&#x27;if hungry&#x27;:&#x27;no&#x27;}&lt;/dd&gt;&lt;dt&gt;Buys a 2nd drink&lt;/dt&gt;&lt;dd&gt;${p.refill?&#x27;if tired&#x27;:&#x27;no&#x27;}&lt;/dd&gt;&lt;/dl&gt;
+   &lt;div class=&quot;rel&quot;&gt;&lt;h3&gt;What shapes their visit&lt;/h3&gt;${NK.filter(k=&gt;p.w[k]&gt;0).sort((a,b)=&gt;p.w[b]-p.w[a]).map(k=&gt;`&lt;div class=&quot;nbrow&quot;&gt;&lt;button class=&quot;linkish&quot; data-key=&quot;n${NEED[k].id}&quot;&gt;${NEED[k].name}&lt;/button&gt;&lt;div class=&quot;bar&quot;&gt;&lt;i style=&quot;width:${p.w[k]*250}%;background:${NC[k]}&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;span class=&quot;num&quot;&gt;${Math.round(p.w[k]*100)}%&lt;/span&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;
+   &lt;div class=&quot;rel&quot;&gt;&lt;h3&gt;Comes to do&lt;/h3&gt;&lt;ul&gt;${p.acts.map(a=&gt;`&lt;li&gt;&lt;button data-key=&quot;a${a}&quot;&gt;${esc(AI.get(a).name)}&lt;/button&gt;&lt;/li&gt;`).join(&#x27;&#x27;)}&lt;/ul&gt;&lt;/div&gt;
+   &lt;div class=&quot;rel&quot;&gt;&lt;h3&gt;In the current setting&lt;/h3&gt;&lt;p class=&quot;big&quot;&gt;&lt;b&gt;${R.end} min&lt;/b&gt;, $${R.spend.toFixed(2)}. ${esc(R.why[0].toUpperCase()+R.why.slice(1))}.&lt;/p&gt;&lt;p class=&quot;none&quot;&gt;${sceneLine(sc)}&lt;/p&gt;&lt;/div&gt;
+   ${cafeBlock(p)}`;
+}
+function needPanel(nd){
+  const k=nd.key,p=persona();
+  const rows=[];[&#x27;seats&#x27;,&#x27;tables&#x27;,&#x27;lights&#x27;].forEach(kind=&gt;Object.entries(CM[kind]).forEach(([id,d])=&gt;{const v=k===&#x27;comfort&#x27;?d.c:k===&#x27;focus&#x27;?d.f:k===&#x27;social&#x27;?d.s:k===&#x27;privacy&#x27;?d.p:undefined;if(v!=null&amp;&amp;PI.has(id))rows.push({id,v});}));
+  const help=rows.filter(r=&gt;r.v&gt;=1).sort((a,b)=&gt;b.v-a.v),hurt=rows.filter(r=&gt;r.v&lt;=-1).sort((a,b)=&gt;a.v-b.v);
+  const chips=a=&gt;a.length?`&lt;ul&gt;${a.map(r=&gt;`&lt;li&gt;&lt;button data-key=&quot;p${r.id}&quot;&gt;&lt;img src=&quot;${PI.get(r.id).img}&quot; alt=&quot;&quot;&gt;${esc(PI.get(r.id).name)}&lt;/button&gt;&lt;/li&gt;`).join(&#x27;&#x27;)}&lt;/ul&gt;`:&#x27;&lt;span class=&quot;none&quot;&gt;None in the catalogue&lt;/span&gt;&#x27;;
+  const care=CM.personas.filter(q=&gt;k===&#x27;mood&#x27;||q.w[k]&gt;=.15).sort((a,b)=&gt;(b.w[k]||0)-(a.w[k]||0));
+  let furn=&#x27;&#x27;;
+  if([&#x27;comfort&#x27;,&#x27;focus&#x27;,&#x27;social&#x27;,&#x27;privacy&#x27;].includes(k)) furn=`&lt;div class=&quot;rel&quot;&gt;&lt;h3&gt;Pieces that help&lt;/h3&gt;${chips(help)}&lt;/div&gt;&lt;div class=&quot;rel&quot;&gt;&lt;h3&gt;Pieces that work against it&lt;/h3&gt;${chips(hurt)}&lt;/div&gt;`;
+  else if(k===&#x27;mood&#x27;) furn=&#x27;&lt;p class=&quot;none&quot;&gt;Every piece reaches mood only through the other needs.&lt;/p&gt;&#x27;;
+  else furn=`&lt;p class=&quot;none&quot;&gt;No piece of furniture acts on ${nd.name.toLowerCase()} directly. It is set by ${k===&#x27;bladder&#x27;?&#x27;drinks and the restroom&#x27;:k===&#x27;hunger&#x27;?&#x27;the menu, and by whether the table is right for eating&#x27;:&#x27;coffee&#x27;}, which is why it has no furniture links in the graph.&lt;/p&gt;`;
+  const R=simulate(p,scene(p)),a=R.ser[0][k],b=R.ser[R.ser.length-1][k];
+  return `&lt;div class=&quot;kicker&quot;&gt;Need&lt;/div&gt;&lt;h2&gt;${esc(nd.name)}&lt;/h2&gt;&lt;dl class=&quot;facts&quot;&gt;&lt;dt&gt;100 means&lt;/dt&gt;&lt;dd&gt;${esc(nd.full)}&lt;/dd&gt;&lt;/dl&gt;&lt;p&gt;${esc(nd.drain)}&lt;/p&gt;
+   ${furn}&lt;div class=&quot;rel&quot;&gt;&lt;h3&gt;Customers who care most&lt;/h3&gt;&lt;ul&gt;${care.map(q=&gt;`&lt;li&gt;&lt;button data-key=&quot;c${q.id}&quot;&gt;${esc(q.name)}${k!==&#x27;mood&#x27;?&#x27; &lt;span class=&quot;num&quot;&gt;&#x27;+Math.round(q.w[k]*100)+&#x27;%&lt;/span&gt;&#x27;:&#x27;&#x27;}&lt;/button&gt;&lt;/li&gt;`).join(&#x27;&#x27;)}&lt;/ul&gt;&lt;/div&gt;
+   ${(k===&#x27;mood&#x27;||p.w[k]&gt;0)?`&lt;p class=&quot;none&quot;&gt;For the ${esc(p.name.toLowerCase())} in the current setting: ${Math.round(a)} on arrival, ${Math.round(b)} when they leave at ${R.end} min.&lt;/p&gt;`:&#x27;&#x27;}`;
+}
+function pieceBlock(pid){
+  const piece=PI.get(pid);const kind=piece.category===&#x27;Seating&#x27;?&#x27;seats&#x27;:piece.category===&#x27;Table&#x27;?&#x27;tables&#x27;:&#x27;lights&#x27;;const d=CM[kind][pid];if(!d)return &#x27;&#x27;;
+  const dims=[[&#x27;Comfort&#x27;,kind===&#x27;tables&#x27;?null:(kind===&#x27;lights&#x27;?d.c:d.c)],[&#x27;Attention&#x27;,d.f],[&#x27;Social&#x27;,d.s],[&#x27;Privacy&#x27;,d.p]].filter(o=&gt;o[1]!=null);
+  const p=persona(),slot={seats:&#x27;seat&#x27;,tables:&#x27;table&#x27;,lights:&#x27;light&#x27;}[kind];
+  const R=simulate(p,Object.assign(scene(p),{[slot]:pid})),R0=simulate(p,scene(p));
+  return `&lt;div class=&quot;mapblock&quot;&gt;&lt;div class=&quot;kicker&quot;&gt;Effect on customers&lt;/div&gt;&lt;p&gt;${esc(d.note)}&lt;/p&gt;
+   ${dims.map(([n,v])=&gt;`&lt;div class=&quot;nbrow&quot;&gt;&lt;span&gt;${n}&lt;/span&gt;${div(v)}&lt;span class=&quot;num&quot;&gt;${v&gt;0?&#x27;+&#x27;:&#x27;&#x27;}${v}&lt;/span&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}
+   ${kind===&#x27;tables&#x27;?`&lt;div class=&quot;nbrow&quot;&gt;&lt;span&gt;Eating&lt;/span&gt;${div(d.eat)}&lt;span class=&quot;num&quot;&gt;${d.eat&gt;0?&#x27;+&#x27;:&#x27;&#x27;}${d.eat}&lt;/span&gt;&lt;/div&gt;`:&#x27;&#x27;}
+   &lt;p class=&quot;none&quot;&gt;Scores run from −2 (works against) to +2 (helps).${kind===&#x27;seats&#x27;?&#x27; Seat height: &#x27;+d.lvl+&#x27;.&#x27;:&#x27;&#x27;}${kind===&#x27;tables&#x27;?&#x27; Table height: &#x27;+d.lvl+&#x27;.&#x27;:&#x27;&#x27;}&lt;/p&gt;
+   &lt;p class=&quot;big&quot;&gt;A &lt;b&gt;${esc(p.name.toLowerCase())}&lt;/b&gt; here stays &lt;b&gt;${R.end} min&lt;/b&gt; and spends $${R.spend.toFixed(2)}. ${esc(R.why[0].toUpperCase()+R.why.slice(1))}.&lt;/p&gt;
+   &lt;p class=&quot;none&quot;&gt;${STAGE?&#x27;Shown in the visit chart. Change the customer with the chips above it.&#x27;:&#x27;Click a customer at the top of the graph to change who is visiting.&#x27;}&lt;/p&gt;&lt;/div&gt;`;
+}
+
+// ---------- wiring ----------
+window.__simPick=function(key){
+  if(!key){st.hi=null;}
+  else if(key[0]===&#x27;c&#x27;){st.pid=key.slice(1);st.hi=null;}
+  else if(key[0]===&#x27;n&#x27;){const nd=CM.needs.find(n=&gt;n.id===key.slice(1));st.hi=nd?nd.key:null;}
+  else if(key[0]===&#x27;p&#x27;){const pc=PI.get(key.slice(1));const slot=pc.category===&#x27;Seating&#x27;?&#x27;seat&#x27;:pc.category===&#x27;Table&#x27;?&#x27;table&#x27;:&#x27;light&#x27;;st[slot]=pc.id;}
+  render();
+};
+window.__simPanel=function(key){
+  if(key[0]===&#x27;c&#x27;)return personaPanel(persona(key.slice(1)));
+  const nd=CM.needs.find(n=&gt;n.id===key.slice(1));return nd?needPanel(nd):&#x27;&#x27;;
+};
+window.__simPieceBlock=pieceBlock;
+window.__simRun=(pid,sc)=&gt;{const p=persona(pid);const R=simulate(p,Object.assign(scene(p),sc||{}));return [R.end,Math.round(R.mood),R.drinks,R.food,R.trips,R.why];};
+// a café clicked on the map puts its primary seat into the visit
+const gh=window.__graphHighlight;
+window.__graphHighlight=function(type){gh(type);if(type){const s=seatOfType(type);if(s){st.seat=s;render();}}};
+render();
+})();
+</code></pre></details>
+  <a class="btn" href="ai-semantic-graphs.html">← All sources</a>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>

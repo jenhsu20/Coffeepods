@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>build customers.py · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="ai-use.html">AI Use</a> / <a href="ai-semantic-graphs.html">Semantic graphs</a> / build customers.py</div>
+  </div>
+
+  <h1 class="file">build customers.py</h1>
+  <p class="lede">The script that adds the customer layer to the graph.</p>
+  <p class="pills"></p>
+<h2 class="group">What it does</h2>
+<div class="how"><b>Starts from the furniture graph</b>Takes the earlier Café Furniture Graph page (index.html) as its base.</div><div class="how"><b>Adds two kinds of node</b>Customer types along the top and needs along the bottom, with links to activities and pieces.</div><div class="how"><b>Embeds the data and script</b>Puts customers model.json, customers.css and customers.js into one page.</div><h2 class="group">The file</h2>
+<details><summary>Show build_customers.py</summary><pre><code>&quot;&quot;&quot;index.html (graph + map) -&gt; customers.html: adds customers and their needs to the graph, and a visit simulation stage.&quot;&quot;&quot;
+import json,subprocess,sys
+subprocess.run([sys.executable,&#x27;customers_model.py&#x27;],check=True)
+h=open(&#x27;index.html&#x27;,encoding=&#x27;utf-8&#x27;).read()
+def rep(old,new):
+    global h
+    assert h.count(old)==1,(&#x27;count&#x27;,h.count(old),old[:80])
+    h=h.replace(old,new)
+cm=open(&#x27;customers_model.json&#x27;,encoding=&#x27;utf-8&#x27;).read(); assert &#x27;&lt;/&#x27; not in cm
+
+# ---- page text and layout
+rep(&#x27;&lt;title&gt;Café Furniture Graph&lt;/title&gt;&#x27;,&#x27;&lt;title&gt;Café Furniture Graph: Customers&lt;/title&gt;&#x27;)
+rep(&#x27;&lt;h1&gt;Café Furniture Graph&lt;/h1&gt;&#x27;,&#x27;&lt;h1&gt;Café Furniture Graph: Customers&lt;/h1&gt;&#x27;)
+rep(&quot;The catalogue&#x27;s chairs, tables and lights, linked to the café activities they serve,&quot;,
+    &quot;The catalogue&#x27;s chairs, tables and lights, linked to the café activities they serve and to the customers and needs they shape,&quot;)
+rep(&#x27;&#x27;&#x27;    &lt;div class=&quot;stage&quot; id=&quot;map-stage&quot;&gt;&#x27;&#x27;&#x27;,&#x27;&#x27;&#x27;    &lt;div class=&quot;stage&quot; id=&quot;sim-stage&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;stage&quot; id=&quot;map-stage&quot;&gt;&#x27;&#x27;&#x27;)
+rep(&#x27;&lt;svg id=&quot;graph&quot; role=&quot;img&quot; aria-label=&quot;Network of furniture pieces and café activities&quot;&gt;&lt;/svg&gt;&#x27;,
+    &#x27;&lt;svg id=&quot;graph&quot; role=&quot;img&quot; aria-label=&quot;Network of customers, café activities, furniture pieces and customer needs&quot;&gt;&lt;/svg&gt;&#x27;)
+rep(&#x27;#graph{width:100%;height:500px;&#x27;,&#x27;#graph{width:100%;height:600px;&#x27;)
+rep(&#x27;\n.err{&#x27;,open(&#x27;customers.css&#x27;,encoding=&#x27;utf-8&#x27;).read()+&#x27;\n.err{&#x27;)
+rep(&#x27;&lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js&quot;&gt;&lt;/script&gt;&#x27;,
+    &#x27;&lt;script type=&quot;application/json&quot; id=&quot;cust-data&quot;&gt;&#x27;+cm+&#x27;&lt;/script&gt;\n&lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js&quot;&gt;&lt;/script&gt;&#x27;)
+
+# ---- graph data: customers (top row) and needs (bottom row) as two new node types
+rep(&quot;const P = data.pieces, A = data.activities, L = data.links;&quot;,
+    &quot;const P = data.pieces, A = data.activities, L = data.links;\nconst CM=JSON.parse(document.getElementById(&#x27;cust-data&#x27;).textContent), C=CM.personas, NE=CM.needs;\nconst NCOL={comfort:&#x27;var(--g1)&#x27;,focus:&#x27;var(--g5)&#x27;,hunger:&#x27;var(--g2)&#x27;,energy:&#x27;var(--g6)&#x27;,bladder:&#x27;var(--g7)&#x27;,social:&#x27;var(--g3)&#x27;,privacy:&#x27;var(--g4)&#x27;,mood:&#x27;var(--ink)&#x27;};&quot;)
+rep(&quot;const byId = new Map([...P.map(p=&gt;[&#x27;p&#x27;+p.id,p]),...A.map(a=&gt;[&#x27;a&#x27;+a.id,a])]);&quot;,
+    &quot;const byId = new Map([...P.map(p=&gt;[&#x27;p&#x27;+p.id,p]),...A.map(a=&gt;[&#x27;a&#x27;+a.id,a]),...C.map(c=&gt;[&#x27;c&#x27;+c.id,c]),...NE.map(n=&gt;[&#x27;n&#x27;+n.id,n])]);&quot;)
+rep(&quot;const REL_LABEL = {designed:&#x27;Designed for&#x27;,used:&#x27;Used for (improvised)&#x27;,against:&#x27;Works against&#x27;};&quot;,
+    &quot;const REL_LABEL = {designed:&#x27;Designed for&#x27;,used:&#x27;Used for (improvised)&#x27;,against:&#x27;Works against&#x27;,does:&#x27;Customer does&#x27;,cares:&#x27;Customer cares about&#x27;,helps:&#x27;Helps a need&#x27;,hurts:&#x27;Hurts a need&#x27;};&quot;)
+rep(&quot;const CATS = [[&#x27;Seating&#x27;,&#x27;Seating&#x27;],[&#x27;Table&#x27;,&#x27;Tables&#x27;],[&#x27;Lighting&#x27;,&#x27;Lighting&#x27;]];&quot;,
+    &quot;const CATS = [[&#x27;Seating&#x27;,&#x27;Seating&#x27;],[&#x27;Table&#x27;,&#x27;Tables&#x27;],[&#x27;Lighting&#x27;,&#x27;Lighting&#x27;],[&#x27;Customers&#x27;,&#x27;Customers and needs&#x27;]];&quot;)
+rep(&quot;rels:new Set([&#x27;designed&#x27;,&#x27;used&#x27;,&#x27;against&#x27;])&quot;,&quot;rels:new Set([&#x27;designed&#x27;,&#x27;used&#x27;,&#x27;against&#x27;,&#x27;does&#x27;,&#x27;cares&#x27;,&#x27;helps&#x27;,&#x27;hurts&#x27;])&quot;)
+rep(&quot;[&#x27;designed&#x27;,&#x27;used&#x27;,&#x27;against&#x27;].forEach(r=&gt;{&quot;,&quot;[&#x27;designed&#x27;,&#x27;used&#x27;,&#x27;against&#x27;,&#x27;does&#x27;,&#x27;cares&#x27;,&#x27;helps&#x27;,&#x27;hurts&#x27;].forEach(r=&gt;{&quot;)
+rep(&quot;&lt;span&gt;&lt;b&gt;${A.length}&lt;/b&gt;activities&lt;/span&gt;&quot;,&quot;&lt;span&gt;&lt;b&gt;${A.length}&lt;/b&gt;activities&lt;/span&gt;&lt;span&gt;&lt;b&gt;${C.length}&lt;/b&gt;customer types&lt;/span&gt;&lt;span&gt;&lt;b&gt;${NE.length-1}&lt;/b&gt;needs + mood&lt;/span&gt;&quot;)
+rep(&quot;const links=L.map(l=&gt;({source:&#x27;p&#x27;+l.p,target:&#x27;a&#x27;+l.a,rel:REL[l.rel]}));&quot;,
+&quot;&quot;&quot;const links=L.map(l=&gt;({source:&#x27;p&#x27;+l.p,target:&#x27;a&#x27;+l.a,rel:REL[l.rel]}));
+nodes.push(...C.map((c,i)=&gt;({key:&#x27;c&#x27;+c.id,type:&#x27;c&#x27;,i,d:c})),...NE.map((n,i)=&gt;({key:&#x27;n&#x27;+n.id,type:&#x27;n&#x27;,i,d:n})));
+const NKEY=Object.fromEntries(NE.map(n=&gt;[n.key,&#x27;n&#x27;+n.id]));
+C.forEach(c=&gt;{c.acts.forEach(a=&gt;links.push({source:&#x27;c&#x27;+c.id,target:&#x27;a&#x27;+a,rel:&#x27;does&#x27;}));
+  Object.entries(c.w).filter(([k,v])=&gt;v&gt;0).sort((a,b)=&gt;b[1]-a[1]).slice(0,2).forEach(([k])=&gt;links.push({source:&#x27;c&#x27;+c.id,target:NKEY[k],rel:&#x27;cares&#x27;}));});
+[[&#x27;seats&#x27;,{c:&#x27;comfort&#x27;,f:&#x27;focus&#x27;,s:&#x27;social&#x27;,p:&#x27;privacy&#x27;}],[&#x27;tables&#x27;,{f:&#x27;focus&#x27;,s:&#x27;social&#x27;,p:&#x27;privacy&#x27;}],[&#x27;lights&#x27;,{f:&#x27;focus&#x27;,s:&#x27;social&#x27;,p:&#x27;privacy&#x27;}]].forEach(([kind,dims])=&gt;
+  Object.entries(CM[kind]).forEach(([id,d])=&gt;{if(!byId.has(&#x27;p&#x27;+id))return;Object.entries(dims).forEach(([s,k])=&gt;{const v=d[s];
+    if(v&gt;=1.5)links.push({source:&#x27;p&#x27;+id,target:NKEY[k],rel:&#x27;helps&#x27;});else if(v&lt;=-1.5)links.push({source:&#x27;p&#x27;+id,target:NKEY[k],rel:&#x27;hurts&#x27;});});}));
+NE.filter(n=&gt;n.key!==&#x27;mood&#x27;).forEach(n=&gt;links.push({source:&#x27;n&#x27;+n.id,target:NKEY.mood,rel:&#x27;feeds&#x27;}));\nnodes.filter(n=&gt;n.type===&#x27;c&#x27;||n.type===&#x27;n&#x27;).forEach(n=&gt;{n.fx=n.x=0;n.fy=n.y=-9000;});&quot;&quot;&quot;)
+rep(&quot;const nodes=[...P.map(&quot;,&quot;let nodes=[...P.map(&quot;)
+rep(&quot;.attr(&#x27;class&#x27;,d=&gt;&#x27;node &#x27;+(d.type===&#x27;p&#x27;?&#x27;pnode&#x27;:&#x27;anode&#x27;))&quot;,&quot;.attr(&#x27;class&#x27;,d=&gt;&#x27;node &#x27;+({p:&#x27;pnode&#x27;,a:&#x27;anode&#x27;,c:&#x27;cnode&#x27;,n:&#x27;nnode&#x27;})[d.type])&quot;)
+rep(&quot;\nconst catX={Seating:-1,Table:0,Lighting:1};&quot;,
+&quot;&quot;&quot;
+nodeSel.filter(d=&gt;d.type===&#x27;c&#x27;).each(function(d){const s=d3.select(this);
+  const t=s.append(&#x27;text&#x27;).attr(&#x27;y&#x27;,4).text(d.d.name);const w=t.node().getComputedTextLength()+38;d.w=w;
+  s.insert(&#x27;rect&#x27;,&#x27;text&#x27;).attr(&#x27;x&#x27;,-w/2).attr(&#x27;y&#x27;,-14).attr(&#x27;width&#x27;,w).attr(&#x27;height&#x27;,28).attr(&#x27;rx&#x27;,6);t.attr(&#x27;x&#x27;,-w/2+28);
+  s.append(&#x27;circle&#x27;).attr(&#x27;class&#x27;,&#x27;head&#x27;).attr(&#x27;cx&#x27;,-w/2+15).attr(&#x27;cy&#x27;,-4).attr(&#x27;r&#x27;,3.6);
+  s.append(&#x27;path&#x27;).attr(&#x27;class&#x27;,&#x27;head&#x27;).attr(&#x27;d&#x27;,`M${-w/2+8},9 a7,7 0 0 1 14,0 z`);});
+nodeSel.filter(d=&gt;d.type===&#x27;n&#x27;).each(function(d){const s=d3.select(this);
+  const t=s.append(&#x27;text&#x27;).attr(&#x27;y&#x27;,4).attr(&#x27;text-anchor&#x27;,&#x27;middle&#x27;).text(d.d.name);const w=t.node().getComputedTextLength()+30;d.w=w;
+  s.insert(&#x27;path&#x27;,&#x27;text&#x27;).attr(&#x27;d&#x27;,`M${-w/2},0 L${-w/2+11},-13 L${w/2-11},-13 L${w/2},0 L${w/2-11},13 L${-w/2+11},13 Z`).style(&#x27;stroke&#x27;,NCOL[d.d.key]);});
+const catX={Seating:-1,Table:0,Lighting:1};&quot;&quot;&quot;)
+rep(&quot;.force(&#x27;link&#x27;,d3.forceLink(links).id(d=&gt;d.key).distance(d=&gt;d.rel===&#x27;designed&#x27;?80:110).strength(.45))&quot;,
+    &quot;.force(&#x27;link&#x27;,d3.forceLink(links).id(d=&gt;d.key).distance(d=&gt;d.rel===&#x27;designed&#x27;?80:110).strength(d=&gt;/^(does|cares|helps|hurts|feeds)$/.test(d.rel)?0:.45))&quot;)
+rep(&quot;{const rest=nodes.filter(n=&gt;!orphanKeys.has(n.key));&quot;,
+&quot;&quot;&quot;{const core=nodes.filter(n=&gt;(n.type===&#x27;p&#x27;||n.type===&#x27;a&#x27;)&amp;&amp;!orphanKeys.has(n.key));
+ const x0=Math.min(...core.map(n=&gt;n.x)),x1=Math.max(...core.map(n=&gt;n.x)),y0=Math.min(...core.map(n=&gt;n.y)),y1=Math.max(...core.map(n=&gt;n.y)),cx=(x0+x1)/2;
+ const mx=k=&gt;{const o=links.filter(l=&gt;l.source.key===k||l.target.key===k).map(l=&gt;l.source.key===k?l.target:l.source).filter(o=&gt;o.type===&#x27;p&#x27;||o.type===&#x27;a&#x27;);return o.length?d3.mean(o,v=&gt;v.x):1e9;};
+ const row=(arr,y)=&gt;{arr.sort((a,b)=&gt;mx(a.key)-mx(b.key));const tot=arr.reduce((s,n)=&gt;s+n.w,0),span=Math.max(x1-x0,tot+16*(arr.length-1)),gap=(span-tot)/(arr.length-1);let x=cx-span/2;
+   arr.forEach(n=&gt;{n.fx=n.x=x+n.w/2;n.fy=n.y=y;x+=n.w+gap;orphanKeys.add(n.key);});};
+ row(nodes.filter(n=&gt;n.type===&#x27;c&#x27;),y0-75);row(nodes.filter(n=&gt;n.type===&#x27;n&#x27;),y1+75);}
+{const rest=nodes.filter(n=&gt;!orphanKeys.has(n.key));&quot;&quot;&quot;)
+rep(&quot;.force(&#x27;x&#x27;,d3.forceX(d=&gt;d.type===&#x27;p&#x27;?catX[d.d.category]*240:0).strength(d=&gt;d.type===&#x27;p&#x27;?.1:.04))&quot;,
+    &quot;.force(&#x27;x&#x27;,d3.forceX(d=&gt;d.type===&#x27;p&#x27;?catX[d.d.category]*240:d.type===&#x27;c&#x27;?(d.i-(C.length-1)/2)*165:d.type===&#x27;n&#x27;?(d.i-(NE.length-1)/2)*125:0).strength(d=&gt;d.type===&#x27;p&#x27;?.1:d.type===&#x27;a&#x27;?.04:.5))&quot;)
+rep(&quot;.force(&#x27;y&#x27;,d3.forceY(0).strength(.08))&quot;,&quot;.force(&#x27;y&#x27;,d3.forceY(d=&gt;d.type===&#x27;c&#x27;?-430:d.type===&#x27;n&#x27;?430:0).strength(d=&gt;d.type===&#x27;c&#x27;||d.type===&#x27;n&#x27;?.6:.08))&quot;)
+rep(&quot;function visibleNode(n){return n.type===&#x27;a&#x27;||state.cats.has(n.d.category);}&quot;,
+    &quot;function visibleNode(n){return n.type===&#x27;a&#x27;||(n.type===&#x27;c&#x27;||n.type===&#x27;n&#x27;?state.cats.has(&#x27;Customers&#x27;):state.cats.has(n.d.category));}&quot;)
+rep(&quot;function visibleLink(l){return state.rels.has(l.rel)&amp;&amp;visibleNode(l.source);}&quot;,
+    &quot;function visibleLink(l){return state.rels.has(l.rel===&#x27;feeds&#x27;?&#x27;cares&#x27;:l.rel)&amp;&amp;visibleNode(l.source)&amp;&amp;visibleNode(l.target);}&quot;)
+
+# ---- selection and panel
+rep(&quot;function select(key){state.sel=key;&quot;,&quot;function select(key){state.sel=key;if(window.__simPick)window.__simPick(key);&quot;)
+rep(&quot;function chipBtn(key){const n=byId.get(key);&quot;,
+    &quot;function chipBtn(key){const n=byId.get(key);if(key[0]===&#x27;c&#x27;)return `&lt;button data-key=\&quot;${key}\&quot;&gt;${n.name}&lt;/button&gt;`;if(key[0]===&#x27;n&#x27;)return `&lt;button data-key=\&quot;${key}\&quot;&gt;&lt;svg width=\&quot;8\&quot; height=\&quot;8\&quot; aria-hidden=\&quot;true\&quot;&gt;&lt;circle cx=\&quot;4\&quot; cy=\&quot;4\&quot; r=\&quot;3.5\&quot; style=\&quot;fill:${NCOL[n.key]}\&quot;/&gt;&lt;/svg&gt;${n.name}&lt;/button&gt;`;&quot;)
+rep(&quot;  } else {\n    const a=byId.get(key); const ls=L.filter(l=&gt;l.a===a.id); const s=support[a.id];&quot;,
+    &quot;  } else if(key[0]===&#x27;c&#x27;||key[0]===&#x27;n&#x27;){\n    panel.innerHTML=window.__simPanel?window.__simPanel(key):&#x27;&#x27;;\n  } else {\n    const a=byId.get(key); const ls=L.filter(l=&gt;l.a===a.id); const s=support[a.id];\n    const cs=C.filter(c=&gt;c.acts.includes(a.id)).map(c=&gt;&#x27;c&#x27;+c.id);&quot;)
+rep(&quot;      ${relBlock(&#x27;designed&#x27;,by(&#x27;designed&#x27;))}${relBlock(&#x27;used&#x27;,by(&#x27;used&#x27;))}${relBlock(&#x27;against&#x27;,by(&#x27;against&#x27;))}`;\n  }\n  if(window.__mapBlock)&quot;,
+    &quot;      ${relBlock(&#x27;designed&#x27;,by(&#x27;designed&#x27;))}${relBlock(&#x27;used&#x27;,by(&#x27;used&#x27;))}${relBlock(&#x27;against&#x27;,by(&#x27;against&#x27;))}${relBlock(&#x27;does&#x27;,cs)}`;\n  }\n  if(key&amp;&amp;key[0]===&#x27;p&#x27;&amp;&amp;window.__simPieceBlock)panel.insertAdjacentHTML(&#x27;beforeend&#x27;,window.__simPieceBlock(key.slice(1)));\n  if(window.__mapBlock&amp;&amp;!(key&amp;&amp;/^[cn]/.test(key)))&quot;)
+rep(&quot;&lt;p&gt;Seats sit to the left, tables in the middle, lights to the right. Dot colors mark the activity group.&lt;/p&gt;&quot;,
+    &quot;&lt;p&gt;Seats sit to the left, tables in the middle, lights to the right. Customer types run along the top, linked to what they come to do; their needs run along the bottom, linked to the pieces that help or work against them. Dot colors mark the activity group.&lt;/p&gt;&lt;div class=\&quot;legend\&quot;&gt;&lt;div&gt;${relIcon(&#x27;does&#x27;)} Customer does&lt;/div&gt;&lt;div&gt;${relIcon(&#x27;cares&#x27;)} Cares most about&lt;/div&gt;&lt;div&gt;${relIcon(&#x27;helps&#x27;)} Helps a need&lt;/div&gt;&lt;div&gt;${relIcon(&#x27;hurts&#x27;)} Works against a need&lt;/div&gt;&lt;/div&gt;&quot;)
+
+assert h.rstrip().endswith(&#x27;&lt;/script&gt;\n\n&lt;/body&gt;&lt;/html&gt;&#x27;.strip()) or h.rstrip().endswith(&#x27;&lt;/body&gt;&lt;/html&gt;&#x27;)
+h=h.rstrip()[:-len(&#x27;&lt;/body&gt;&lt;/html&gt;&#x27;)]+&#x27;&lt;script&gt;\n&#x27;+open(&#x27;customers.js&#x27;,encoding=&#x27;utf-8&#x27;).read()+&#x27;\n&lt;/script&gt;\n&lt;/body&gt;&lt;/html&gt;&#x27;
+open(&#x27;customers_full.html&#x27;,&#x27;w&#x27;,encoding=&#x27;utf-8&#x27;).write(h)
+print(len(h),&#x27;bytes (full)&#x27;)
+subprocess.run([sys.executable,&#x27;build_graph_only.py&#x27;],check=True)
+</code></pre></details>
+  <a class="btn" href="ai-semantic-graphs.html">← All sources</a>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>

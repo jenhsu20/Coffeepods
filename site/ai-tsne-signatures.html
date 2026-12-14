@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>image signatures.py · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="ai-use.html">AI Use</a> / <a href="ai-tsne-graphs.html">tSNE graphs</a> / image signatures.py</div>
+  </div>
+
+  <h1 class="file">image signatures.py</h1>
+  <p class="lede">No labels or neighbourhoods go into these numbers; they come only from how the furniture looks.</p>
+<h2 class="group">How a photo becomes numbers</h2>
+<div class="how"><b>Encode each crop</b>A pretrained image model (CLIP ViT-B/32) turns every crop into 512 numbers that describe how it looks.</div><div class="how"><b>Centre by category</b>The average chair, table, stool and bench are subtracted, so being a chair rather than a table does not dominate the comparison.</div><div class="how"><b>One signature per café</b>Crops are averaged within each category, then across categories, so a café with many stools is not only stools.</div><h2 class="group">The script</h2>
+<details><summary>Show 03_signatures.py</summary><pre><code>&quot;&quot;&quot;Phase 3 - one equally category-weighted furniture signature per photograph.
+
+Within each photo: mean of normalized crop embeddings per represented category
+(category means NOT normalized), equal-weight mean across represented categories,
+then L2-normalize. Each object weight = 1 / (n_categories * n_in_category).
+
+Outputs: photo_signatures.npz (main + sensitivity variant without OBJ-599376-04),
+         photo_coverage.csv, object_weights.csv
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from common import OUT, l2n
+
+SENS_DROP = &quot;OBJ-599376-04&quot;
+SINGLE_CATEGORY_NOTE = &quot;single-category signature: coverage caveat&quot;
+
+
+def signatures(e: np.ndarray, objs: pd.DataFrame):
+    sig, cov, wts = [], [], []
+    photos = objs.drop_duplicates(&quot;source_image_id&quot;)[[&quot;source_image_id&quot;, &quot;source_image_name&quot;, &quot;neighborhood&quot;]]
+    for p in photos.itertuples(index=False):
+        sub = objs[objs.source_image_id == p.source_image_id]
+        cats = sorted(sub.furniture_category.unique())
+        means = [e[sub.index[sub.furniture_category == c]].mean(axis=0) for c in cats]
+        v = np.mean(means, axis=0)
+        sig.append(v)
+        w = {o: 1.0 / (len(cats) * (sub.furniture_category == c).sum())
+             for o, c in zip(sub.object_id, sub.furniture_category)}
+        assert abs(sum(w.values()) - 1) &lt; 1e-9
+        wts += [{&quot;source_image_id&quot;: p.source_image_id, &quot;object_id&quot;: o, &quot;weight&quot;: x} for o, x in w.items()]
+        cov.append({&quot;source_image_id&quot;: p.source_image_id, &quot;source_image_name&quot;: p.source_image_name,
+                    &quot;neighborhood&quot;: p.neighborhood, &quot;n_crops&quot;: len(sub), &quot;n_categories&quot;: len(cats),
+                    &quot;categories&quot;: &quot;; &quot;.join(cats),
+                    &quot;crops_per_category&quot;: &quot;; &quot;.join(f&quot;{c}:{(sub.furniture_category == c).sum()}&quot; for c in cats),
+                    &quot;object_ids&quot;: &quot;; &quot;.join(sub.object_id),
+                    &quot;caveat&quot;: SINGLE_CATEGORY_NOTE if len(cats) == 1 else &quot;&quot;})
+    S = l2n(np.stack(sig).astype(np.float32))
+    return S, pd.DataFrame(cov), pd.DataFrame(wts)
+
+
+def main() -&gt; None:
+    d = np.load(OUT / &quot;object_embeddings.npz&quot;, allow_pickle=True)
+    man = pd.read_csv(OUT / &quot;crop_manifest.csv&quot;).set_index(&quot;object_id&quot;)
+    objs = man.loc[d[&quot;object_id&quot;]].reset_index()
+    e = d[&quot;e&quot;]
+
+    S, cov, wts = signatures(e, objs)
+    keep = objs.object_id != SENS_DROP
+    objs_s = objs[keep].reset_index(drop=True)
+    S2, cov2, _ = signatures(e[keep.values], objs_s)
+    assert list(cov.source_image_id) == list(cov2.source_image_id)
+
+    np.savez(OUT / &quot;photo_signatures.npz&quot;, signature=S, signature_sens=S2,
+             source_image_id=cov.source_image_id.values,
+             source_image_name=cov.source_image_name.values)
+    cov.to_csv(OUT / &quot;photo_coverage.csv&quot;, index=False)
+    wts.to_csv(OUT / &quot;object_weights.csv&quot;, index=False)
+    print(cov[[&quot;source_image_name&quot;, &quot;n_crops&quot;, &quot;crops_per_category&quot;, &quot;caveat&quot;]].to_string(index=False))
+    ch = (S * S2).sum(1)
+    print(&quot;\nsensitivity (drop&quot;, SENS_DROP, &quot;) cosine to main signature, changed photos:&quot;)
+    print({n: round(float(c), 4) for n, c in zip(cov.source_image_name, ch) if c &lt; 0.99999})
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></details>
+  <a class="btn" href="ai-tsne-graphs.html">← All steps</a>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>

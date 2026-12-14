@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>tsne75.py · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="ai-use.html">AI Use</a> / <a href="ai-tsne-graphs.html">tSNE graphs</a> / tsne75.py</div>
+  </div>
+
+  <h1 class="file">tsne75.py</h1>
+  <p class="lede">The step that flattens each café’s signature into a position on the graph. The AI wrote and ran these scripts.</p>
+<h2 class="group">How 512 numbers become a point</h2>
+<div class="how"><b>t-SNE</b>Places the 75 signatures on a flat sheet so that cafés with similar signatures land near each other. Cosine distance, perplexity 12, seed 42.</div><div class="how"><b>How faithful it is</b>Local neighbourhoods are reasonably kept (trustworthiness 0.96). Axes, and distances between far-apart groups, carry no quantitative meaning.</div><div class="how"><b>Medoids</b>The most typical café overall and in each neighbourhood, measured on the full signatures rather than on the flat plot.</div><h2 class="group">The scripts</h2>
+<details><summary>Show 21_tsne75.py</summary><pre><code>&quot;&quot;&quot;t-SNE of all 75 cafés (seating + tables, category-centred signatures; same recipe as the 33-café first pass, extended).
+Outputs to output/tsne75/: tsne75_coords.csv, medoids.csv, tsne75_by_neighborhood.png&quot;&quot;&quot;
+import importlib.util,numpy as np,pandas as pd
+from pathlib import Path
+import matplotlib;matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from sklearn.manifold import TSNE,trustworthiness
+from scipy.spatial.distance import cdist
+ROOT=Path(__file__).resolve().parents[1];R=ROOT/&#x27;output&#x27;/&#x27;round2_v1&#x27;;O=ROOT/&#x27;output&#x27;/&#x27;tsne75&#x27;
+spec=importlib.util.spec_from_file_location(&#x27;sig&#x27;,ROOT/&#x27;pipeline&#x27;/&#x27;03_signatures.py&#x27;);sig=importlib.util.module_from_spec(spec);spec.loader.exec_module(sig)
+import sys;sys.path.insert(0,str(ROOT/&#x27;pipeline&#x27;));import tsne_tools as tt
+d=np.load(R/&#x27;embeddings.npz&#x27;,allow_pickle=True)
+man=pd.read_csv(R/&#x27;crop_manifest_all.csv&#x27;,encoding=&#x27;utf-8-sig&#x27;).set_index(&#x27;object_id&#x27;)
+objs=man.loc[d[&#x27;object_id&#x27;]].reset_index()
+nl=(objs.furniture_category!=&#x27;light&#x27;).values
+objs=objs[nl].reset_index(drop=True);E=d[&#x27;crop_centered&#x27;][nl]
+S,cov,_=sig.signatures(E,objs)
+names=cov.source_image_name.tolist();nb=np.array(cov.neighborhood.tolist())
+print(len(names),&#x27;cafés; single-category:&#x27;,int((cov.n_categories==1).sum()))
+Y,kl,it=tt.run_tsne(S,12,42,100)
+pres=tt.overlap(tt.knn_hd(S),tt.knn_2d(Y));tw=trustworthiness(S,Y,n_neighbors=3,metric=&#x27;cosine&#x27;)
+print(&#x27;kl&#x27;,kl,&#x27;knn3 preservation&#x27;,pres,&#x27;trustworthiness&#x27;,tw)
+D=cdist(S,S,&#x27;cosine&#x27;)
+def medoid(idx): return idx[np.argmin(D[np.ix_(idx,idx)].sum(1))]
+rows=[];allidx=np.arange(len(S));mo=medoid(allidx)
+rows.append(dict(scope=&#x27;all 75 cafés&#x27;,cafe=names[mo],neighborhood=nb[mo],mean_cos_dist_to_group=D[mo].sum()/(len(S)-1)))
+for n in sorted(set(nb)):
+    idx=np.where(nb==n)[0];m=medoid(idx)
+    rows.append(dict(scope=n,cafe=names[m],neighborhood=nb[m],mean_cos_dist_to_group=D[m,idx].sum()/(len(idx)-1)))
+med=pd.DataFrame(rows);med.to_csv(O/&#x27;medoids.csv&#x27;,index=False,encoding=&#x27;utf-8-sig&#x27;);print(med)
+pd.DataFrame(dict(cafe=names,neighborhood=nb,x=Y[:,0],y=Y[:,1],n_categories=cov.n_categories)).to_csv(O/&#x27;tsne75_coords.csv&#x27;,index=False,encoding=&#x27;utf-8-sig&#x27;)
+pal={&#x27;east village&#x27;:&#x27;#e69f00&#x27;,&#x27;fidi&#x27;:&#x27;#0072b2&#x27;,&#x27;harlem&#x27;:&#x27;#cc79a7&#x27;,&#x27;hells kitchen&#x27;:&#x27;#009e73&#x27;,&#x27;upper east&#x27;:&#x27;#d55e00&#x27;,&#x27;west village&#x27;:&#x27;#6a5acd&#x27;}
+pretty={&#x27;east village&#x27;:&#x27;East Village&#x27;,&#x27;fidi&#x27;:&#x27;FiDi&#x27;,&#x27;harlem&#x27;:&#x27;Harlem&#x27;,&#x27;hells kitchen&#x27;:&quot;Hell&#x27;s Kitchen&quot;,&#x27;upper east&#x27;:&#x27;Upper East&#x27;,&#x27;west village&#x27;:&#x27;West Village&#x27;}
+fig,ax=plt.subplots(figsize=(10,8.5));bg=&#x27;#f6f5f1&#x27;;fig.patch.set_facecolor(bg);ax.set_facecolor(bg)
+for n in pal:
+    m=nb==n;ax.scatter(Y[m,0],Y[m,1],s=95,c=pal[n],edgecolor=&#x27;white&#x27;,lw=.8,zorder=2)
+mi=[names.index(c) for c in med.cafe[1:]];ao=mo
+for i in mi: ax.scatter(Y[i,0],Y[i,1],s=330,marker=&#x27;*&#x27;,c=pal[nb[i]],edgecolor=&#x27;black&#x27;,lw=1,zorder=4)
+ax.scatter(Y[ao,0],Y[ao,1],s=520,marker=&#x27;o&#x27;,facecolor=&#x27;none&#x27;,edgecolor=&#x27;black&#x27;,lw=1.8,zorder=5)
+for i in set(mi)|{ao}: ax.annotate(names[i],(Y[i,0],Y[i,1]),xytext=(9,9),textcoords=&#x27;offset points&#x27;,fontsize=9,weight=&#x27;bold&#x27;,zorder=6)
+h=[Line2D([],[],marker=&#x27;o&#x27;,ls=&#x27;&#x27;,mfc=pal[n],mec=&#x27;white&#x27;,ms=9,label=f&#x27;{pretty[n]} ({(nb==n).sum()})&#x27;) for n in pal]
+h+=[Line2D([],[],marker=&#x27;*&#x27;,ls=&#x27;&#x27;,mfc=&#x27;#bbb&#x27;,mec=&#x27;black&#x27;,ms=15,label=&#x27;neighbourhood medoid&#x27;),Line2D([],[],marker=&#x27;o&#x27;,ls=&#x27;&#x27;,mfc=&#x27;none&#x27;,mec=&#x27;black&#x27;,mew=1.8,ms=16,label=&#x27;overall medoid (all 75)&#x27;)]
+ax.legend(handles=h,loc=&#x27;lower left&#x27;,frameon=True,facecolor=bg,edgecolor=&#x27;#ccc&#x27;,fontsize=9)
+ax.set_xticks([]);ax.set_yticks([]);[s.set_visible(False) for s in ax.spines.values()]
+ax.set_title(&#x27;t-SNE of 75 café furniture signatures, coloured by neighbourhood&#x27;,fontsize=13,loc=&#x27;left&#x27;)
+fig.text(.01,.01,&#x27;Seating + tables only, category-centred crop embeddings (CLIP ViT-B/32); cosine t-SNE, perplexity 12, seed 42. Axes and distances between groups have no quantitative meaning.&#x27;,fontsize=7.5,color=&#x27;#555&#x27;)
+fig.savefig(O/&#x27;tsne75_by_neighborhood.png&#x27;,dpi=200,bbox_inches=&#x27;tight&#x27;,facecolor=bg)
+</code></pre></details><details><summary>Show 22_tsne75_thumbs.py</summary><pre><code>&quot;&quot;&quot;Thumbnail version of the 75-café t-SNE (uses output/tsne75/tsne75_coords.csv + medoids.csv).&quot;&quot;&quot;
+import numpy as np,pandas as pd
+from pathlib import Path
+from PIL import Image,ImageOps
+import matplotlib;matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+from matplotlib.offsetbox import OffsetImage,AnnotationBbox
+ROOT=Path(__file__).resolve().parents[1];O=ROOT/&#x27;output&#x27;/&#x27;tsne75&#x27;
+c=pd.read_csv(O/&#x27;tsne75_coords.csv&#x27;,encoding=&#x27;utf-8-sig&#x27;);med=pd.read_csv(O/&#x27;medoids.csv&#x27;,encoding=&#x27;utf-8-sig&#x27;)
+man=pd.read_csv(ROOT/&#x27;output&#x27;/&#x27;round2_v1&#x27;/&#x27;crop_manifest_all.csv&#x27;,encoding=&#x27;utf-8-sig&#x27;).drop_duplicates(&#x27;source_image_name&#x27;).set_index(&#x27;source_image_name&#x27;)
+pal={&#x27;east village&#x27;:&#x27;#e69f00&#x27;,&#x27;fidi&#x27;:&#x27;#0072b2&#x27;,&#x27;harlem&#x27;:&#x27;#cc79a7&#x27;,&#x27;hells kitchen&#x27;:&#x27;#009e73&#x27;,&#x27;upper east&#x27;:&#x27;#d55e00&#x27;,&#x27;west village&#x27;:&#x27;#6a5acd&#x27;}
+pretty={&#x27;east village&#x27;:&#x27;East Village&#x27;,&#x27;fidi&#x27;:&#x27;FiDi&#x27;,&#x27;harlem&#x27;:&#x27;Harlem&#x27;,&#x27;hells kitchen&#x27;:&quot;Hell&#x27;s Kitchen&quot;,&#x27;upper east&#x27;:&#x27;Upper East&#x27;,&#x27;west village&#x27;:&#x27;West Village&#x27;}
+overall=med.cafe[0];nbmed=set(med.cafe[1:])
+bg=&#x27;#f6f5f1&#x27;;fig,ax=plt.subplots(figsize=(30,25));fig.patch.set_facecolor(bg);ax.set_facecolor(bg)
+S=300
+for r in c.itertuples():
+    im=Image.open(ROOT/Path(str(man.loc[r.cafe,&#x27;source_path&#x27;]).replace(chr(92),&#x27;/&#x27;))).convert(&#x27;RGB&#x27;);im.thumbnail((S,S))
+    bw=14 if r.cafe in nbmed|{overall} else 7
+    im=ImageOps.expand(im,border=bw,fill=pal[r.neighborhood])
+    if r.cafe==overall: im=ImageOps.expand(im,border=8,fill=&#x27;black&#x27;)
+    ab=AnnotationBbox(OffsetImage(np.asarray(im),zoom=0.27),(r.x,r.y),frameon=False,pad=0,zorder=3 if r.cafe in nbmed|{overall} else 2);ax.add_artist(ab)
+    if r.cafe in nbmed|{overall}: ax.annotate(r.cafe,(r.x,r.y),xytext=(0,-50),textcoords=&#x27;offset points&#x27;,ha=&#x27;center&#x27;,fontsize=12,weight=&#x27;bold&#x27;,bbox=dict(fc=bg,ec=&#x27;none&#x27;,alpha=.85,pad=1.5),zorder=6)
+pad=3;ax.set_xlim(c.x.min()-pad,c.x.max()+pad);ax.set_ylim(c.y.min()-pad,c.y.max()+pad)
+ax.set_xticks([]);ax.set_yticks([]);[s.set_visible(False) for s in ax.spines.values()]
+from matplotlib.lines import Line2D
+from matplotlib.transforms import offset_copy
+tr=offset_copy(ax.transData,fig=fig,x=-38,y=38,units=&#x27;points&#x27;)
+for r in c.itertuples():
+    if r.cafe in nbmed: ax.scatter([r.x],[r.y],s=900,marker=&#x27;*&#x27;,c=pal[r.neighborhood],edgecolor=&#x27;black&#x27;,lw=1.5,transform=tr,zorder=7)
+    if r.cafe==overall: ax.scatter([r.x],[r.y],s=1500,marker=&#x27;o&#x27;,facecolor=&#x27;none&#x27;,edgecolor=&#x27;black&#x27;,lw=3,transform=tr,zorder=7)
+h=[Line2D([],[],marker=&#x27;o&#x27;,ls=&#x27;&#x27;,mfc=pal[n],mec=&#x27;white&#x27;,ms=14,label=f&#x27;{pretty[n]} ({(c.neighborhood==n).sum()})&#x27;) for n in pal]
+h+=[Line2D([],[],marker=&#x27;*&#x27;,ls=&#x27;&#x27;,mfc=&#x27;#bbb&#x27;,mec=&#x27;black&#x27;,ms=22,label=&#x27;neighbourhood medoid&#x27;),Line2D([],[],marker=&#x27;o&#x27;,ls=&#x27;&#x27;,mfc=&#x27;none&#x27;,mec=&#x27;black&#x27;,mew=2.5,ms=24,label=&#x27;overall medoid (all 75)&#x27;)]
+ax.legend(handles=h,loc=&#x27;lower left&#x27;,frameon=True,facecolor=bg,edgecolor=&#x27;#ccc&#x27;,fontsize=15,labelspacing=1)
+ax.set_title(&#x27;t-SNE of 75 café furniture signatures: one photograph per café, frame coloured by neighbourhood&#x27;,fontsize=18,loc=&#x27;left&#x27;)
+fig.text(.01,.01,&#x27;Seating + tables only, category-centred crop embeddings (CLIP ViT-B/32); cosine t-SNE, perplexity 12, seed 42. Axes and distances between groups have no quantitative meaning.&#x27;,fontsize=11,color=&#x27;#555&#x27;)
+fig.savefig(O/&#x27;tsne75_thumbnails.png&#x27;,dpi=120,bbox_inches=&#x27;tight&#x27;,facecolor=bg)
+</code></pre></details><details><summary>Show 23_tsne75_features.py</summary><pre><code>&quot;&quot;&quot;Recolour the existing tsne75 layout by other features -&gt; output/tsne75/tsne75_by_*.png&quot;&quot;&quot;
+import pandas as pd,json,numpy as np
+from pathlib import Path
+import matplotlib;matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+ROOT=Path(__file__).resolve().parents[1];O=ROOT/&#x27;output&#x27;/&#x27;tsne75&#x27;
+c=pd.read_csv(O/&#x27;tsne75_coords.csv&#x27;,encoding=&#x27;utf-8-sig&#x27;)
+m=pd.read_csv(ROOT/&#x27;output&#x27;/&#x27;round2_v1&#x27;/&#x27;crop_manifest_all.csv&#x27;,encoding=&#x27;utf-8-sig&#x27;)
+m=m[m.furniture_category!=&#x27;light&#x27;]
+mp={x[&#x27;id&#x27;]:x for x in json.load(open(ROOT/&#x27;output&#x27;/&#x27;manhattan_map&#x27;/&#x27;map_data.json&#x27;,encoding=&#x27;utf-8&#x27;))[&#x27;cafes&#x27;]}
+c[&#x27;label&#x27;]=[mp[k][&#x27;type&#x27;] for k in c.cafe]
+c[&#x27;lat&#x27;]=[mp[k].get(&#x27;lat&#x27;,np.nan) for k in c.cafe]
+c[&#x27;ncrop&#x27;]=c.cafe.map(m.groupby(&#x27;source_image_name&#x27;).size()).fillna(0)
+sh=m.assign(seat=m.furniture_category.isin([&#x27;chair&#x27;,&#x27;stool&#x27;,&#x27;bench/banquette&#x27;])).groupby(&#x27;source_image_name&#x27;).seat.mean()
+c[&#x27;seatshare&#x27;]=c.cafe.map(sh)
+bg=&#x27;#f6f5f1&#x27;
+def base(title,note):
+    fig,ax=plt.subplots(figsize=(10,8.5));fig.patch.set_facecolor(bg);ax.set_facecolor(bg)
+    ax.set_xticks([]);ax.set_yticks([]);[s.set_visible(False) for s in ax.spines.values()]
+    ax.set_title(title,fontsize=13,loc=&#x27;left&#x27;);fig.text(.01,.01,note+&#x27; Same t-SNE layout as tsne75_by_neighborhood.png.&#x27;,fontsize=7.5,color=&#x27;#555&#x27;);return fig,ax
+def cont(col,fn,title,cmap,lab,note):
+    fig,ax=base(title,note);v=c[col];ok=v.notna()
+    ax.scatter(c.x[~ok],c.y[~ok],s=95,c=&#x27;#ccc&#x27;,edgecolor=&#x27;white&#x27;,lw=.8,label=&#x27;no data&#x27;)
+    sc=ax.scatter(c.x[ok],c.y[ok],s=95,c=v[ok],cmap=cmap,edgecolor=&#x27;white&#x27;,lw=.8)
+    fig.colorbar(sc,ax=ax,shrink=.6,label=lab)
+    if (~ok).any(): ax.legend(loc=&#x27;lower left&#x27;,frameon=False,fontsize=9)
+    fig.savefig(O/fn,dpi=200,bbox_inches=&#x27;tight&#x27;,facecolor=bg);plt.close(fig)
+# 1 chair label (&lt;=3 cafés merged into other)
+vc=c.label.value_counts();big=[l for l in vc.index if vc[l]&gt;3]
+c[&#x27;lab2&#x27;]=c.label.where(c.label.isin(big),&#x27;other (≤3 cafés)&#x27;)
+cols=[&#x27;#0072b2&#x27;,&#x27;#e69f00&#x27;,&#x27;#009e73&#x27;,&#x27;#cc79a7&#x27;,&#x27;#d55e00&#x27;,&#x27;#6a5acd&#x27;,&#x27;#56b4e9&#x27;,&#x27;#999999&#x27;]
+fig,ax=base(&#x27;t-SNE of 75 cafés, coloured by primary chair label&#x27;,&#x27;Label = hand-labelled primary chair type per café; labels with ≤3 cafés grouped as other.&#x27;)
+h=[]
+for i,l in enumerate(list(big)+[&#x27;other (≤3 cafés)&#x27;]):
+    mk=c.lab2==l;ax.scatter(c.x[mk],c.y[mk],s=95,c=cols[i%8],edgecolor=&#x27;white&#x27;,lw=.8)
+    h.append(Line2D([],[],marker=&#x27;o&#x27;,ls=&#x27;&#x27;,mfc=cols[i%8],mec=&#x27;white&#x27;,ms=9,label=f&#x27;{l} ({mk.sum()})&#x27;))
+ax.legend(handles=h,loc=&#x27;lower left&#x27;,frameon=True,facecolor=bg,edgecolor=&#x27;#ccc&#x27;,fontsize=9)
+fig.savefig(O/&#x27;tsne75_by_chair_label.png&#x27;,dpi=200,bbox_inches=&#x27;tight&#x27;,facecolor=bg);plt.close(fig)
+cont(&#x27;lat&#x27;,&#x27;tsne75_by_latitude.png&#x27;,&#x27;t-SNE of 75 cafés, coloured by latitude (south → north)&#x27;,&#x27;viridis&#x27;,&#x27;latitude&#x27;,&#x27;4 cafés without a map position are grey.&#x27;)
+cont(&#x27;ncrop&#x27;,&#x27;tsne75_by_item_count.png&#x27;,&#x27;t-SNE of 75 cafés, coloured by number of seating/table crops&#x27;,&#x27;magma_r&#x27;,&#x27;crops per café&#x27;,&#x27;Counts exclude lights.&#x27;)
+cont(&#x27;seatshare&#x27;,&#x27;tsne75_by_seating_share.png&#x27;,&#x27;t-SNE of 75 cafés, coloured by share of crops that are seating&#x27;,&#x27;coolwarm_r&#x27;,&#x27;seating share (rest = tables)&#x27;,&#x27;Seating = chairs, stools, benches/banquettes.&#x27;)
+print(c.groupby(&#x27;lab2&#x27;).size())
+</code></pre></details>
+  <a class="btn" href="ai-tsne-graphs.html">← All steps</a>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>

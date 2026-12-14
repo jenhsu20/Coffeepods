@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>make catalogue.py · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="ai-use.html">AI Use</a> / <a href="ai-semantic-graphs.html">Semantic graphs</a> / make catalogue.py</div>
+  </div>
+
+  <h1 class="file">make catalogue.py</h1>
+  <p class="lede">make_catalogue.py lays the furniture renders out as a catalogue page. It gave the model its piece names, makers and years. Lighting has no makers, by design.</p>
+  <p class="pills"><span class="pill p-transcribed">transcribed</span></p>
+<h2 class="group">Seating</h2>
+<div class="tablewrap "><table><thead><tr><th>Piece</th><th>Designer</th><th>Year or type</th></tr></thead><tbody><tr><td>699 Superleggera</td><td>Gio Ponti</td><td>1957</td></tr><tr><td>B.K.F. Chair</td><td>Bonet, Kurchan &amp; Ferrari Hardoy</td><td>1938</td></tr><tr><td>Barcelona Chair</td><td>Mies van der Rohe &amp; Lilly Reich</td><td>1929</td></tr><tr><td>No. 45 Chair</td><td>Finn Juhl</td><td>1945</td></tr><tr><td>Folding Lawn Chair</td><td>Fredric Arnold</td><td>1947</td></tr><tr><td>Thonet Bentwood Chairs</td><td>No. 14, Michael Thonet  ·  Ferdinand Kramer</td><td>1859  ·  1927</td></tr><tr><td>Eames Plastic Side Chair</td><td>Charles &amp; Ray Eames</td><td>1950</td></tr><tr><td>Tolix H Stool</td><td>Xavier Pauchard</td><td>1934</td></tr><tr><td>Stool 60</td><td>Alvar Aalto</td><td>1933</td></tr><tr><td>Aeron Chair</td><td>Don Chadwick &amp; Bill Stumpf</td><td>1994</td></tr><tr><td>Sacco</td><td>Gatti, Paolini &amp; Teodoro</td><td>1968</td></tr><tr><td>B33</td><td>Marcel Breuer</td><td>1927/28</td></tr><tr><td>Sitzmaschine</td><td>Josef Hoffmann</td><td>1905</td></tr><tr><td>Monobloc Chair</td><td>anonymous</td><td>1970s</td></tr><tr><td>Metal Bar Stool</td><td>anonymous</td><td>industrial café type</td></tr><tr><td>Windsor Chair</td><td>traditional English, bow-back</td><td>c. 1720</td></tr><tr><td>Folding Bistro Chair</td><td>French café type</td><td>c. 1889</td></tr><tr><td>Long Wooden Bench</td><td>anonymous</td><td>café bench</td></tr><tr><td>Tufted Banquette</td><td>contract upholstery</td><td>café seating</td></tr></tbody></table></div><h2 class="group">Tables</h2>
+<div class="tablewrap "><table><thead><tr><th>Piece</th><th>Maker</th><th>Description</th></tr></thead><tbody><tr><td>Square Café Table</td><td>anonymous</td><td>café type, cross base</td></tr><tr><td>Round Bistro Table</td><td>anonymous</td><td>marble top, brass pedestal</td></tr><tr><td>Bar Ledge</td><td>anonymous</td><td>counter-height wall bar</td></tr><tr><td>Farmhouse Table</td><td>traditional</td><td>communal table</td></tr><tr><td>Low Coffee Table</td><td>anonymous</td><td>lounge table</td></tr><tr><td>Tray Side Table</td><td>anonymous</td><td>removable tray top</td></tr></tbody></table></div><h2 class="group">Lighting</h2>
+<div class="tablewrap "><table><thead><tr><th>Piece</th><th>Where it hangs or sits</th><th>How it lights</th></tr></thead><tbody><tr><td>Bare Bulb Pendant</td><td>hung over counters</td><td>exposed filament bulb</td></tr><tr><td>Enamel Dome Pendant</td><td>hung over tables</td><td>metal shade, light thrown down</td></tr><tr><td>Opal Globe Pendant</td><td>hung singly or in clusters</td><td>diffuse glass sphere</td></tr><tr><td>Track Lighting</td><td>ceiling-mounted</td><td>adjustable spot heads</td></tr><tr><td>Swing-Arm Wall Sconce</td><td>wall-mounted over seating</td><td>arm swings to aim the light</td></tr><tr><td>String Lights</td><td>patios, windows and ceilings</td><td>small bulbs along a cable</td></tr><tr><td>Mushroom Table Lamp</td><td>on tables and ledges</td><td>glowing glass shade</td></tr><tr><td>Tripod Floor Lamp</td><td>beside lounge seating</td><td>fabric drum shade</td></tr><tr><td>Neon Sign</td><td>window or feature wall</td><td>glowing tube outline</td></tr></tbody></table></div><h2 class="group">The script</h2>
+<details><summary>Show make_catalogue.py</summary><pre><code># Lays the Rhino renders out as a catalogue page (three columns: image, name, designer, year, age).
+# Usage: python make_catalogue.py   (reads renders/*.png, writes chair_catalogue.png and .pdf next to this file)
+import os
+from PIL import Image, ImageDraw, ImageFont, ImageChops, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RENDERS = os.path.join(HERE, &#x27;renders&#x27;)
+YEAR_NOW = 2026
+F = r&#x27;C:\Windows\Fonts&#x27;
+font = lambda name, size: ImageFont.truetype(os.path.join(F, name), size)
+
+# (render file, name, designer, year shown, year for the age (None = no age), &quot;ca.&quot; prefix)
+ITEMS = [
+    (&#x27;01 699 Superleggera&#x27;, &#x27;699 Superleggera&#x27;, &#x27;Gio Ponti&#x27;, &#x27;1957&#x27;, 1957, False),
+    (&#x27;02 BKF Butterfly&#x27;, &#x27;B.K.F. Chair&#x27;, &#x27;Bonet, Kurchan &amp; Ferrari Hardoy&#x27;, &#x27;1938&#x27;, 1938, False),
+    (&#x27;03 Barcelona&#x27;, &#x27;Barcelona Chair&#x27;, &#x27;Mies van der Rohe &amp; Lilly Reich&#x27;, &#x27;1929&#x27;, 1929, False),
+    (&#x27;04 Finn Juhl 45&#x27;, &#x27;No. 45 Chair&#x27;, &#x27;Finn Juhl&#x27;, &#x27;1945&#x27;, 1945, False),
+    (&#x27;05 Folding lawn chair&#x27;, &#x27;Folding Lawn Chair&#x27;, &#x27;Fredric Arnold&#x27;, &#x27;1947&#x27;, 1947, False),
+    # several renders joined by &#x27;+&#x27; share one cell and one label
+    (&#x27;06 Thonet No 14+07 Kramer Thonet chair&#x27;, &#x27;Thonet Bentwood Chairs&#x27;, &#x27;No. 14, Michael Thonet  ·  Ferdinand Kramer&#x27;,
+     &#x27;1859  ·  1927&#x27;, (1927, 1859), False),
+    (&#x27;08 Eames DSR&#x27;, &#x27;Eames Plastic Side Chair&#x27;, &#x27;Charles &amp; Ray Eames&#x27;, &#x27;1950&#x27;, 1950, False),
+    (&#x27;09 Tolix H stool&#x27;, &#x27;Tolix H Stool&#x27;, &#x27;Xavier Pauchard&#x27;, &#x27;1934&#x27;, 1934, False),
+    (&#x27;10 Aalto Stool 60&#x27;, &#x27;Stool 60&#x27;, &#x27;Alvar Aalto&#x27;, &#x27;1933&#x27;, 1933, False),
+    (&#x27;11 Aeron&#x27;, &#x27;Aeron Chair&#x27;, &#x27;Don Chadwick &amp; Bill Stumpf&#x27;, &#x27;1994&#x27;, 1994, False),
+    (&#x27;12 Sacco&#x27;, &#x27;Sacco&#x27;, &#x27;Gatti, Paolini &amp; Teodoro&#x27;, &#x27;1968&#x27;, 1968, False),
+    (&#x27;13 B33&#x27;, &#x27;B33&#x27;, &#x27;Marcel Breuer&#x27;, &#x27;1927/28&#x27;, 1928, True),
+    (&#x27;14 Sitzmaschine&#x27;, &#x27;Sitzmaschine&#x27;, &#x27;Josef Hoffmann&#x27;, &#x27;1905&#x27;, 1905, False),
+    (&#x27;15 Monobloc&#x27;, &#x27;Monobloc Chair&#x27;, &#x27;anonymous&#x27;, &#x27;1970s&#x27;, 1975, True),
+    (&#x27;18 Metal bar stool&#x27;, &#x27;Metal Bar Stool&#x27;, &#x27;anonymous&#x27;, &#x27;industrial café type&#x27;, None, False),
+    (&#x27;19 Windsor chair&#x27;, &#x27;Windsor Chair&#x27;, &#x27;traditional English, bow-back&#x27;, &#x27;c. 1720&#x27;, 1720, True),
+    (&#x27;20 Folding bistro chair&#x27;, &#x27;Folding Bistro Chair&#x27;, &#x27;French café type&#x27;, &#x27;c. 1889&#x27;, 1889, True),
+    (&#x27;16 Long wooden bench&#x27;, &#x27;Long Wooden Bench&#x27;, &#x27;anonymous&#x27;, &#x27;café bench&#x27;, None, False),
+    (&#x27;17 Tufted banquette&#x27;, &#x27;Tufted Banquette&#x27;, &#x27;contract upholstery&#x27;, &#x27;café seating&#x27;, None, False),
+]
+
+# tables (modelled in catalogue_furniture.3dm, rendered into renders/ with the same camera and lighting);
+# they get their own section and no NYC share, since the café survey counts seating types only
+TABLES = [
+    (&#x27;21 Square cafe table&#x27;, &#x27;Square Café Table&#x27;, &#x27;anonymous&#x27;, &#x27;café type, cross base&#x27;, None, False),
+    (&#x27;23 Round pedestal bistro table&#x27;, &#x27;Round Bistro Table&#x27;, &#x27;anonymous&#x27;, &#x27;marble top, brass pedestal&#x27;, None, False),
+    (&#x27;22 Bar console table&#x27;, &#x27;Bar Ledge&#x27;, &#x27;anonymous&#x27;, &#x27;counter-height wall bar&#x27;, None, False),
+    (&#x27;24 Farmhouse dining table&#x27;, &#x27;Farmhouse Table&#x27;, &#x27;traditional&#x27;, &#x27;communal table&#x27;, None, False),
+    (&#x27;26 Low coffee table&#x27;, &#x27;Low Coffee Table&#x27;, &#x27;anonymous&#x27;, &#x27;lounge table&#x27;, None, False),
+    (&#x27;25 Tray side table&#x27;, &#x27;Tray Side Table&#x27;, &#x27;anonymous&#x27;, &#x27;removable tray top&#x27;, None, False),
+]
+TABLE_KEYS = set(t[0] for t in TABLES)
+
+# café lighting types (catalogue_furniture.3dm, &#x27;Lighting&#x27; layers); described by where and how they light, no makers
+LIGHTS = [
+    (&#x27;31 Bare bulb pendant&#x27;, &#x27;Bare Bulb Pendant&#x27;, &#x27;hung over counters&#x27;, &#x27;exposed filament bulb&#x27;, None, False),
+    (&#x27;32 Enamel dome pendant&#x27;, &#x27;Enamel Dome Pendant&#x27;, &#x27;hung over tables&#x27;, &#x27;metal shade, light thrown down&#x27;, None, False),
+    (&#x27;33 Opal globe pendant&#x27;, &#x27;Opal Globe Pendant&#x27;, &#x27;hung singly or in clusters&#x27;, &#x27;diffuse glass sphere&#x27;, None, False),
+    (&#x27;34 Track lighting&#x27;, &#x27;Track Lighting&#x27;, &#x27;ceiling-mounted&#x27;, &#x27;adjustable spot heads&#x27;, None, False),
+    (&#x27;35 Swing-arm wall sconce&#x27;, &#x27;Swing-Arm Wall Sconce&#x27;, &#x27;wall-mounted over seating&#x27;, &#x27;arm swings to aim the light&#x27;, None, False),
+    (&#x27;38 String lights&#x27;, &#x27;String Lights&#x27;, &#x27;patios, windows and ceilings&#x27;, &#x27;small bulbs along a cable&#x27;, None, False),
+    (&#x27;36 Mushroom table lamp&#x27;, &#x27;Mushroom Table Lamp&#x27;, &#x27;on tables and ledges&#x27;, &#x27;glowing glass shade&#x27;, None, False),
+    (&#x27;37 Tripod floor lamp&#x27;, &#x27;Tripod Floor Lamp&#x27;, &#x27;beside lounge seating&#x27;, &#x27;fabric drum shade&#x27;, None, False),
+    (&#x27;39 Neon sign&#x27;, &#x27;Neon Sign&#x27;, &#x27;window or feature wall&#x27;, &#x27;glowing tube outline&#x27;, None, False),
+]
+NO_SHARE = TABLE_KEYS | set(t[0] for t in LIGHTS)
+
+# which seating type in the NYC café survey (output/labeled_v1/label_counts.csv) each piece represents;
+# pieces that are not a labelled type are left out
+CAFE_TYPE = {
+    &#x27;04 Finn Juhl 45&#x27;: &#x27;upholstered&#x27;, &#x27;20 Folding bistro chair&#x27;: &#x27;folding chair&#x27;,
+    &#x27;06 Thonet No 14+07 Kramer Thonet chair&#x27;: &#x27;thonet&#x27;, &#x27;08 Eames DSR&#x27;: &#x27;eames&#x27;, &#x27;09 Tolix H stool&#x27;: &#x27;tolix&#x27;,
+    &#x27;10 Aalto Stool 60&#x27;: &#x27;aalto stool&#x27;, &#x27;15 Monobloc&#x27;: &#x27;monobloc&#x27;, &#x27;16 Long wooden bench&#x27;: &#x27;wood stool bench&#x27;,
+    &#x27;17 Tufted banquette&#x27;: &#x27;banquette&#x27;, &#x27;18 Metal bar stool&#x27;: &#x27;metal stool&#x27;, &#x27;19 Windsor chair&#x27;: &#x27;windsor&#x27;,
+}
+COUNTS = os.path.join(HERE, &#x27;..&#x27;, &#x27;labeled_v1&#x27;, &#x27;label_counts.csv&#x27;)
+ACCENT, TRACK = (196, 96, 52), (214, 214, 210)
+
+
+def cafe_shares():
+    import csv
+    with open(COUNTS, encoding=&#x27;utf-8-sig&#x27;, newline=&#x27;&#x27;) as fh:
+        rows = list(csv.DictReader(fh))
+    total = next(int(r[&#x27;cafes&#x27;]) for r in rows if r[&#x27;label&#x27;] == &#x27;total&#x27;)
+    return {r[&#x27;label&#x27;]: (int(r[&#x27;cafes&#x27;]), float(r[&#x27;percent_of_total&#x27;].rstrip(&#x27;%&#x27;))) for r in rows if r[&#x27;label&#x27;] != &#x27;total&#x27;}, total
+
+
+COLS, CELL_W, IMG_BOX, PAD_TOP, PAD_SIDE = 3, 760, (500, 430), 160, 140
+TEXT_H, ROW_GAP = 340, 50
+INK, SOFT, LIGHT = (34, 38, 46), (88, 92, 100), (150, 152, 156)
+
+
+def crop_object(im, bg):
+    &quot;&quot;&quot;Crop a render to the chair (and the dark core of its shadow).&quot;&quot;&quot;
+    diff = ImageChops.difference(im, Image.new(&#x27;RGB&#x27;, im.size, bg)).convert(&#x27;L&#x27;)
+    mask = diff.point(lambda v: 255 if v &gt; 22 else 0)
+    box = mask.getbbox()
+    if not box:
+        return im
+    x0, y0, x1, y1 = box
+    m = int(0.10 * max(x1 - x0, y1 - y0))   # room for the feathered edge
+    return im.crop((max(0, x0 - m), max(0, y0 - m), min(im.width, x1 + m), min(im.height, y1 + m)))
+
+
+def feather(size):
+    &quot;&quot;&quot;A soft-edged mask, so each render fades into the page instead of showing its rectangle.&quot;&quot;&quot;
+    w, h = size
+    f = max(6, int(0.09 * min(w, h)))
+    m = Image.new(&#x27;L&#x27;, size, 0)
+    ImageDraw.Draw(m).rectangle((f, f, w - f, h - f), fill=255)
+    return m.filter(ImageFilter.GaussianBlur(f / 2))
+
+
+def centered(draw, cx, y, text, f, fill):
+    w = draw.textlength(text, font=f)
+    draw.text((cx - w / 2, y), text, font=f, fill=fill)
+
+
+def main():
+    first = Image.open(os.path.join(RENDERS, ITEMS[0][0].split(&#x27;+&#x27;)[0] + &#x27;.png&#x27;)).convert(&#x27;RGB&#x27;)
+    bg = first.getpixel((5, 5))
+    shares, total = cafe_shares()
+    # two sections: pieces whose type is found in NYC cafés (most common first), then the rest
+    in_cafes = [it for it in ITEMS if CAFE_TYPE.get(it[0]) in shares]
+    in_cafes.sort(key=lambda it: -shares[CAFE_TYPE[it[0]]][1])   # stable: equal shares keep their order
+    not_in = [it for it in ITEMS if CAFE_TYPE.get(it[0]) not in shares]
+    sections = [(&#x27;In NYC cafés&#x27;, &#x27;%d pieces, most common first, by share of %d cafés&#x27; % (len(in_cafes), total), in_cafes),
+                (&#x27;Not in NYC cafés&#x27;, &#x27;%d pieces that are not a seating type in the café sample&#x27; % len(not_in), not_in),
+                (&#x27;Tables&#x27;, &#x27;%d pieces; tables are not counted in the café seating sample&#x27; % len(TABLES), TABLES),
+                (&#x27;Lighting&#x27;, &#x27;%d kinds of café lighting, from the ceiling down&#x27; % len(LIGHTS), LIGHTS)]
+    ROW_H, HEAD_H = IMG_BOX[1] + TEXT_H + ROW_GAP, 230
+    W = PAD_SIDE * 2 + COLS * CELL_W
+    H = PAD_TOP + sum(HEAD_H + ((len(s[2]) + COLS - 1) // COLS) * ROW_H for s in sections) + 140
+    page = Image.new(&#x27;RGB&#x27;, (W, H), bg)
+    d = ImageDraw.Draw(page)
+    f_pct_n, f_pct, f_small = font(&#x27;seguisb.ttf&#x27;, 32), font(&#x27;segoeuil.ttf&#x27;, 30), font(&#x27;segoeuil.ttf&#x27;, 24)
+    f_name, f_designer, f_year = font(&#x27;seguisb.ttf&#x27;, 40), font(&#x27;segoeuil.ttf&#x27;, 34), font(&#x27;segoeuil.ttf&#x27;, 34)
+    f_age_n, f_age = font(&#x27;seguisb.ttf&#x27;, 34), font(&#x27;segoeuil.ttf&#x27;, 32)
+    f_head, f_sub = font(&#x27;seguisb.ttf&#x27;, 60), font(&#x27;segoeuil.ttf&#x27;, 32)
+    cells, y0 = [], PAD_TOP - 60
+    for title, sub, items in sections:
+        d.text((PAD_SIDE + 40, y0), title, font=f_head, fill=INK)
+        d.text((PAD_SIDE + 40, y0 + 82), sub, font=f_sub, fill=SOFT)
+        d.line((PAD_SIDE + 40, y0 + 146, W - PAD_SIDE - 40, y0 + 146), fill=(200, 200, 196), width=2)
+        rows = (len(items) + COLS - 1) // COLS
+        for i, it in enumerate(items):
+            r, c = divmod(i, COLS)
+            if r == rows - 1:   # centre a short last row
+                c += (COLS - (len(items) - COLS * (rows - 1))) / 2.0
+            cells.append((it, PAD_SIDE + c * CELL_W + CELL_W / 2, y0 + HEAD_H + r * ROW_H))
+        y0 += HEAD_H + rows * ROW_H
+    for (fn, name, designer, year, y_age, approx), cx, top in cells:
+        crops = [crop_object(Image.open(os.path.join(RENDERS, f + &#x27;.png&#x27;)).convert(&#x27;RGB&#x27;), bg) for f in fn.split(&#x27;+&#x27;)]
+        if len(crops) == 1:
+            im = crops[0]
+        else:   # side by side at a common height
+            hh = max(c.height for c in crops)
+            crops = [c.resize((int(c.width * hh / c.height), hh), Image.LANCZOS) for c in crops]
+            im = Image.new(&#x27;RGB&#x27;, (sum(c.width for c in crops), hh), bg)
+            x = 0
+            for c in crops:
+                im.paste(c, (x, 0), feather(c.size))
+                x += c.width
+        im.thumbnail(IMG_BOX if len(crops) == 1 else (CELL_W - 40, IMG_BOX[1]), Image.LANCZOS)   # a pair may use the full cell width
+        page.paste(im, (int(cx - im.width / 2), int(top + IMG_BOX[1] - im.height)), feather(im.size))
+        ty = top + IMG_BOX[1] + 50
+        centered(d, cx, ty, name, f_name, INK)
+        centered(d, cx, ty + 58, designer, f_designer, SOFT)
+        centered(d, cx, ty + 106, year, f_year, SOFT)
+        # share of NYC cafés whose main seating is this type
+        by = ty + 172
+        lab = CAFE_TYPE.get(fn)
+        if fn in NO_SHARE:
+            pass   # tables and lighting: name and two descriptive lines only
+        elif lab and lab in shares:
+            n, pct = shares[lab]
+            bw, bh = 300, 12
+            d.rounded_rectangle((cx - bw / 2, by, cx + bw / 2, by + bh), radius=bh // 2, fill=TRACK)
+            fw = max(bh, bw * pct / 100.0)
+            d.rounded_rectangle((cx - bw / 2, by, cx - bw / 2 + fw, by + bh), radius=bh // 2, fill=ACCENT)
+            parts = [((&#x27;%.1f%%&#x27; % pct), f_pct_n, ACCENT), (&#x27; of NYC cafés&#x27;, f_pct, SOFT)]
+            w = sum(d.textlength(t, font=f) for t, f, _ in parts)
+            x = cx - w / 2
+            for t, f, col in parts:
+                d.text((x, by + 26), t, font=f, fill=col)
+                x += d.textlength(t, font=f)
+            centered(d, cx, by + 70, &#x27;%s type · %d of %d&#x27; % (lab, n, total), f_small, LIGHT)
+        else:
+            centered(d, cx, by + 26, &#x27;not a type in the NYC café sample&#x27;, f_pct, LIGHT)
+    foot = (&#x27;NYC café share: the main seating type in each of %d New York cafés (labeled_v1/label_counts.csv). &#x27;
+            &#x27;Pieces of the same type share one figure.&#x27; % total)
+    centered(d, W / 2, H - 110, foot, f_small, SOFT)
+    page.save(os.path.join(HERE, &#x27;chair_catalogue.png&#x27;))
+    page.save(os.path.join(HERE, &#x27;chair_catalogue.pdf&#x27;), resolution=200)
+    print(&#x27;saved&#x27;, page.size)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    main()
+</code></pre></details>
+  <a class="btn" href="ai-semantic-graphs.html">← All sources</a>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>

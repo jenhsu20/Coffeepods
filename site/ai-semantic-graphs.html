@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Semantic graphs · Coffee Pods</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee Pods">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash"></div><div class="floor"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><i></i>Coffee Pods</a>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="ai-use.html">AI Use</a> / Semantic graphs</div>
+  </div>
+
+  <h1>Semantic <em>graphs</em></h1>
+  <h2 class="group">Summary</h2>
+  <p class="lede">For the semantic graph, I fed in a history timeline, a furniture catalogue, a Rhino furniture model, a list of café activities, a posture workbook and a café survey. AI organised them into a model workbook and interpreted how furniture, activities and history connect, building the Café Furniture Graph. It was iterative: the graph grew from 30 activities and 141 links to 33 activities and 213 links as the game developed, and was later extended with customer types.</p>
+  <p class="pills"><span class="pill p-measured">measured</span> from a model or dataset <span class="pill p-transcribed">transcribed</span> from the project’s own text <span class="pill p-interpreted">interpreted</span> the AI’s reading <span class="pill p-computed">computed</span> formula result</p>
+  <div class="flow"><div><b>6</b>source files, plus an AI interpretation on top</div><span>→</span><div><b>16</b>data sheets in the model workbook (plus a README)</div><span>→</span><div><b>2</b>Café Furniture Graph views: Network and History</div></div>
+  <h2 class="group">Sources</h2>
+  <div class="sources">
+    <a class="source" href="ai-source-timeline.html">
+      <span class="kind">History timeline</span><span class="name">catalogue.png</span><span class="pill p-transcribed">transcribed</span><span class="gave">Coffeehouses and cafés across time, civic functions, objects, people, quotes and platform lineage.</span>
+      <span class="chips"><i>Places 16</i><i>Place Functions 26</i><i>Objects 15</i><i>People 8</i><i>Quotes 5</i><i>Platforms 6</i><i>Lineage 12</i></span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-source-catalogue-script.html">
+      <span class="kind">Catalogue script</span><span class="name">make catalogue.py</span><span class="pill p-transcribed">transcribed</span><span class="gave">Piece names, makers and years as printed in the catalogue.</span>
+      <span class="chips"><i>Pieces 35</i></span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-source-rhino-model.html">
+      <span class="kind">Rhino model</span><span class="name">catalogue furniture.3dm</span><span class="pill p-measured">measured</span><span class="gave">Piece sizes in cm, plus each piece’s Rhino layer and render.</span>
+      <span class="chips"><i>Pieces 35</i></span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-source-activities.html">
+      <span class="kind">Word document</span><span class="name">coffeeshop activities.docx</span><span class="pill p-transcribed">transcribed</span><span class="gave">The activity list, condensed to 30 activities.</span>
+      <span class="chips"><i>Activities 30</i></span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-source-posture-social.html">
+      <span class="kind">Excel workbook</span><span class="name">chair types posture social.xlsx</span><span class="pill p-transcribed">transcribed</span><span class="gave">The posture and social-mode categories every piece and activity is sorted by.</span>
+      <span class="chips"><i>Vocabulary 23</i><i>Pieces 35</i></span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-source-cafe-survey.html">
+      <span class="kind">NYC café survey, 75 cafés</span><span class="name">label counts.csv</span><span class="pill p-measured">measured</span><span class="gave">The main seating type per café, and from it each piece’s share of NYC cafés.</span>
+      <span class="chips"><i>CafeCounts 14</i><i>Pieces 35</i></span><span class="go">Open →</span>
+    </a>
+    <a class="source interp" href="ai-source-interpretation.html">
+      <span class="kind">Not a file</span><span class="name">ai interpretation</span><span class="pill p-interpreted">interpreted</span><span class="gave">Which piece supports which activity, which furniture matches each place, and where each civic function went.</span>
+      <span class="chips"><i>Links 141</i><i>Place Activities 18</i><i>Place Furniture 18</i></span><span class="go">Open →</span>
+    </a>
+  </div>
+  <h2 class="group">Sheet index</h2>
+  <div class="tablewrap"><table><thead><tr><th>Sheet</th><th>Rows</th><th>Built from</th><th>Evidence</th><th>Graph view</th></tr></thead><tbody><tr class="sect"><td colspan="5">Catalogue</td></tr><tr><td>Pieces</td><td>35</td><td>Catalogue script, Rhino model, posture workbook, café survey</td><td><span class="pill p-measured">measured</span> <span class="pill p-transcribed">transcribed</span></td><td>Network</td></tr><tr><td>Activities</td><td>30</td><td>Activities document; posture and social mode are an AI reading</td><td><span class="pill p-transcribed">transcribed</span> <span class="pill p-interpreted">interpreted</span></td><td>Network</td></tr><tr><td>Links</td><td>141</td><td>AI interpretation</td><td><span class="pill p-interpreted">interpreted</span></td><td>Network</td></tr><tr><td>Gaps</td><td>41</td><td>Formulas over Pieces, Activities and Links</td><td><span class="pill p-computed">computed</span></td><td>Workbook only</td></tr><tr><td>Vocabulary</td><td>23</td><td>Posture workbook</td><td><span class="pill p-transcribed">transcribed</span></td><td>Workbook only</td></tr><tr><td>CafeCounts</td><td>14</td><td>Café survey</td><td><span class="pill p-measured">measured</span></td><td>Workbook only</td></tr><tr class="sect"><td colspan="5">History</td></tr><tr><td>Places</td><td>16</td><td>History timeline</td><td><span class="pill p-transcribed">transcribed</span></td><td>History</td></tr><tr><td>Civic Functions</td><td>14</td><td>History timeline; counts by period from Place Functions</td><td><span class="pill p-transcribed">transcribed</span> <span class="pill p-computed">computed</span></td><td>History</td></tr><tr><td>Place Functions</td><td>26</td><td>Timeline captions where stated, AI reading elsewhere</td><td><span class="pill p-transcribed">transcribed</span> <span class="pill p-interpreted">interpreted</span></td><td>History</td></tr><tr><td>Place Activities</td><td>18</td><td>AI interpretation</td><td><span class="pill p-interpreted">interpreted</span></td><td>Workbook only</td></tr><tr><td>Place Furniture</td><td>18</td><td>AI interpretation</td><td><span class="pill p-interpreted">interpreted</span></td><td>Workbook only</td></tr><tr><td>Objects</td><td>15</td><td>History timeline</td><td><span class="pill p-transcribed">transcribed</span> <span class="pill p-interpreted">interpreted</span></td><td>History</td></tr><tr><td>People</td><td>8</td><td>History timeline</td><td><span class="pill p-transcribed">transcribed</span></td><td>History</td></tr><tr><td>Quotes</td><td>5</td><td>History timeline</td><td><span class="pill p-transcribed">transcribed</span></td><td>History</td></tr><tr><td>Platforms</td><td>6</td><td>History timeline</td><td><span class="pill p-transcribed">transcribed</span></td><td>History</td></tr><tr><td>Lineage</td><td>12</td><td>Timeline captions where stated, AI reading elsewhere</td><td><span class="pill p-transcribed">transcribed</span> <span class="pill p-interpreted">interpreted</span></td><td>History</td></tr></tbody></table></div>
+  <p class="prose">Row counts exclude the header. The workbook copy is from November 19; later edits to it are not in the graph. Captions were transcribed, so check them against the originals.</p>
+  <h2 class="group">Added for the customers graph</h2>
+  <p class="prose">The customers graph adds customer types and their needs on top of the furniture graph. These files were added to build it.</p>
+  <div class="sources">
+    <a class="source" href="ai-source-chat-prompt.html">
+      <span class="kind">Request</span><span class="name">chat prompt</span><span class="gave">The request that started the customer layer.</span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-source-customers-model.html">
+      <span class="kind">Python script</span><span class="name">customers model.py</span><span class="pill p-interpreted">interpreted</span><span class="gave">Customer types, their needs, and how each piece affects them.</span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-source-customers-data.html">
+      <span class="kind">Data file</span><span class="name">customers model.json</span><span class="pill p-computed">computed</span><span class="gave">The same model as data, embedded in the page.</span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-source-customers-script.html">
+      <span class="kind">JavaScript</span><span class="name">customers.js</span><span class="gave">Simulates a visit and writes the side panels.</span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-source-customers-style.html">
+      <span class="kind">Style sheet</span><span class="name">customers.css</span><span class="gave">The look of customer and need nodes and links.</span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-source-customers-build.html">
+      <span class="kind">Python script</span><span class="name">build customers.py</span><span class="gave">Adds the customer layer to the furniture graph.</span><span class="go">Open →</span>
+    </a>
+    <a class="source" href="ai-source-graph-only.html">
+      <span class="kind">Python script</span><span class="name">build graph only.py</span><span class="gave">Makes the graph-only version used on this site.</span><span class="go">Open →</span>
+    </a>
+  </div>
+  <a class="btn" href="manhattan_map/customers.html">Open the customers graph →</a>
+
+  <p class="foot">Coffee Pods · ADV V Studio</p>
+</div>
+</body>
+</html>
